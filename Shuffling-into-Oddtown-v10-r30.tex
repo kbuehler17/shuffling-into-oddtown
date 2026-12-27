@@ -1,0 +1,1680 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amssymb}
+\usepackage{xurl}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{placeins}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\emergencystretch=2em
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{question}[theorem]{Question}
+\newtheorem{problem}[theorem]{Open problem}
+\newtheorem*{thmA}{Theorem A}
+\newtheorem*{thmB}{Theorem B}
+\newtheorem*{thmC}{Theorem C}
+\newtheorem*{thmD}{Theorem D}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb{Z}}
+\setlength{\headheight}{14pt}\setlength{\footskip}{24pt}
+\pagestyle{fancy}
+\fancyhf{}
+\newif\ifprivate\privatefalse
+\ifprivate\newcommand{\drafthead}{\small Private draft, not for circulation}\else\newcommand{\drafthead}{}\fi
+\fancyhead[C]{\drafthead}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyhead[C]{\drafthead}\fancyfoot[C]{\thepage}}
+\fancypagestyle{firstpage}{\fancyhf{}\fancyhead[C]{\drafthead}\fancyfoot[C]{\thepage}}
+\hypersetup{pdftitle={Shuffling into Oddtown: Prime-singular families of permutations and cosets of Sylow subgroups},pdfauthor={Kevin Buehler, supported by AI}}
+\title[Shuffling into Oddtown]{Shuffling into Oddtown\\[4pt]
+\normalfont\normalsize Prime-singular families of permutations and cosets of Sylow subgroups}
+\date{\ifprivate Draft v10 r30, 26 December 2026\else 26 December 2026\fi}
+\author{Kevin Buehler, supported by AI}
+\begin{document}
+\sloppy
+
+\begin{abstract}
+Call a family of permutations in $S_n$ $p$-singular if any two distinct members differ by an element of order
+divisible by the prime $p$. A Sylow $p$-subgroup $P$ is such a family, and it is inclusion-maximal exactly
+when no coset $gP$ is bad, that is, consists entirely of elements of order divisible by $p$. For $p=2$
+there is no bad coset in any $S_n$ or $A_n$. Every odd prime behaves differently: there are bad cosets
+inside $A_n$ for infinitely many $n$, among them $n=p^2-1$ and $n=p^2-(p-1)/2$, and the least such degree
+is at most $p^2/3+O(p)$. By exhaustive computer search the least such degree is $8$ for $p=3$, $18$ for
+$p=5$, $16$ for $p=7$ and $24$ for $p=11$. Below $2p$ the question reduces to one about translates of a weighted
+permutation of $\Z_p$, which we settle for total weight at most $p+3$ and for affine permutations. A bad
+coset doubles a Sylow family.
+We then ask how large a $p$-singular family in $S_n$ can be; write $M_p(n)$ for the largest size. As in
+the Oddtown theorem, a rank argument gives $M_p(n)\le\binom{2n-2}{n-1}$. For $p=3$ a Sylow subgroup is a largest family exactly when $n\le4$: an elementary
+bound settles $n\le4$, and explicit families, among them one of size $90$ in $S_9$, beat it for every $n\ge5$. Computations
+give exact values for small $n$, among them $M_3(7)=18$ and $M_5(9)=16$, and $24\le M_3(8)\le72$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{Background}
+Let $p$ be a prime. Following Lindzey \cite{L}, a family $F\subseteq S_n$ is \emph{$p$-singular} if
+$x^{-1}y$ has order divisible by $p$ for all distinct $x,y\in F$. Write $M_p(n)$ for the largest size of
+a $p$-singular family in $S_n$. For $p=2$ these are the even-cycle-intersecting families. Lindzey
+proved $M_2(n)\le 2^{n-1}$ with equality when $n$ is a power of two, attained by the Sylow
+$2$-subgroups; the companion paper \cite{B11} halves the bound for every $n\ge3$ that is not a power of
+two. For odd primes Lindzey remarks that Sylow $p$-subgroups are not always maximum $p$-singular
+families and that it is unclear what the right bound should be \cite{L}. Two properties should be kept
+apart here. A Sylow $p$-subgroup can fail to be \emph{maximum}, that is, some $p$-singular family is
+larger; this first happens for $p=3$ at $n=5$, where $M_3(5)=5>3$, and for $p=5$ at $n=6$, where
+$M_5(6)=9>5$ (Section~\ref{sec:sizes}). It can also
+fail to be \emph{inclusion-maximal}, that is, some permutation can be added to it; this is the stronger
+failure, and it is the subject of this paper.
+
+A shuffle of a deck of cards is a permutation. In the companion paper \cite{B11} the quotient of two
+distinct shuffles had to have even order. Here we replace $2$ by an odd prime: that is the Oddtown of our
+title, after the Eventown and Oddtown theorems of extremal set theory \cite{Be,BF}. Oddtown also lends us
+its proof, by a matrix with non-zero diagonal and zeros elsewhere (Section~\ref{sec:sizes}).
+
+A Sylow $p$-subgroup $P$ is always $p$-singular, since two distinct elements differ by a non-trivial
+$p$-element. It can be enlarged by one permutation $g$ exactly when every element of $g^{-1}P$ has
+order divisible by $p$ (Proposition~\ref{prop:max}). This leads to the question of this paper.
+
+\begin{definition}
+Let $P$ be a Sylow $p$-subgroup of $S_n$. A coset $gP$ is \emph{bad} if it contains no $p$-regular
+element, that is, if every element of $gP$ has a cycle of length divisible by $p$. There is a \emph{bad coset at
+$n$} (for $p$) if some coset of a Sylow $p$-subgroup of $S_n$ is bad.
+\end{definition}
+
+For finite groups in general such cosets exist: answering a question of Paige, Thompson~\cite{T}
+showed that in $\mathrm{SL}(2,53)$ some coset of a Sylow $2$-subgroup contains only elements of even
+order; Goldstein and Guralnick \cite[Theorem~1.1]{GG} state this for $\mathrm{PSL}(2,53)$, and they show
+that for every odd prime $p$ infinitely many finite simple groups have a coset of a Sylow
+$p$-subgroup without $p$-regular elements \cite[abstract and Theorem~1.2]{GG}. For symmetric groups and $p=2$
+there is none: every coset of a Sylow $2$-subgroup of $S_n$ contains an element of odd order
+\cite[Theorem~21]{B11}; so there is none in $A_n$ either, since for $g\in A_n$ such an element of $gP$ is even and lies in
+$g(P\cap A_n)$.
+
+Two results in the literature rule out special kinds of bad cosets in alternating and symmetric
+groups. Kundu and Mishra \cite[Proposition~3.5]{KM} show that for $p\ge3$ and $p\le n\le2p-1$ no
+non-trivial coset of a Sylow $p$-subgroup of $A_n$ consists entirely of $p$-cycles. Zhang and Shen
+\cite[Theorem~1.1]{ZS} show that if $G$ is an alternating or symmetric group, $P$ a Sylow
+$p$-subgroup and a coset $P\alpha$ contains only elements whose orders are powers of $p$, then
+$\alpha\in P$. The bad cosets of this paper satisfy the weaker condition that every order is divisible
+by $p$, and their elements can have mixed orders: in the coset at $p=5$, $n=18$ of
+Remark~\ref{rem:small} the members have orders $60$, $40$ and $15$. The existence of bad cosets in
+finite groups is due to Thompson and to Goldstein and Guralnick, as above. What this paper adds for
+symmetric and alternating groups is a list of explicit degrees with bad cosets inside $A_n$, the least
+such degree for $p\le11$, and the reduction of the range $p\le n<2p$ to a question about weighted
+return maps on $\Z_p$, together with upper and lower bounds for $M_p(n)$.
+
+\emph{Relation to the companion paper.} For $p=2$ the companion paper \cite{B11} shows that Sylow
+$2$-subgroups of $S_n$ are inclusion-maximal \cite[Corollary~22]{B11}; for every odd prime this fails at
+infinitely many degrees (Theorem~A). No lettered or numbered statement here depends on \cite{B11}.
+
+\subsection{Results}
+Throughout, $p$ is an odd prime.
+
+\begin{thmA}[Existence]
+There is a bad coset of a Sylow $p$-subgroup inside $A_n$ for
+\begin{gather*}
+n=p^2-1,\qquad n=p(p-1)+r\ \text{ with } \tfrac{p+1}{2}\le r\le p-1,\ r\equiv\tfrac{p+1}{2}\pmod 2,\\
+n=\tfrac{p(p-1)}{2}+3\ \ (p\ge 7),\qquad n=\tfrac{p^2-(p-6)u}{2}\ \ (p\ge7),\qquad
+n=\tfrac{p-1}{d}\,p+3,
+\end{gather*}
+where $u$ is the largest integer with $u\le(p-1)/3$ and $u\equiv1\pmod4$, and $d\ge2$ is a divisor of
+$p-1$ such that some $t\in\Z_p$ lies outside the set $R(D)$ of Proposition~\ref{prop:marks}, where
+$D$ is the subgroup of order $d$ of $\Z_p^*$ together with $0$ (this holds for every such $d$ with
+$p>d^2+1$); and for every $n$ obtained from
+one of these by adding, without carry in base $p$, any non-negative integer. In particular, the least
+degree with a bad coset is at most $p^2/3+O(p)$, and for these $n$ a Sylow $p$-subgroup of $S_n$, or of
+$A_n$, is not an inclusion-maximal $p$-singular family.
+\end{thmA}
+
+The cosets are explicit (Theorems~\ref{thm:refl}, \ref{thm:prim}, \ref{thm:three} and~\ref{thm:third},
+Proposition~\ref{prop:marks}, Corollary~\ref{cor:inf}): in each of them every element has a cycle of
+length divisible by $p$, read off from a weighted return map (Lemma~\ref{lem:chain}).
+
+\begin{thmB}[Least degree; computer-assisted]
+The least $n$ with a bad coset is $8$ for $p=3$, $18$ for $p=5$, $16$ for $p=7$ and $24$ for $p=11$.
+\end{thmB}
+
+Below $2p$ the problem becomes a question about one permutation of $\Z_p$
+(Lemma~\ref{lem:range}). Let $\varphi$ be a permutation of $\Z_p$ and $w\colon\Z_p\to\{1,2,\dots\}$ a
+weight. For $s\in\Z_p$ let $\sigma_s(y)=\varphi(y)+s$, and give a cycle of $\sigma_s$ the sum of the
+weights of its points.
+
+\begin{question}\label{conj:main}
+If $\sum_y w(y)<2p$, is there always some $s\in\Z_p$ such that no cycle of $\sigma_s$ has weight exactly
+$p$? Equivalently, is there no bad coset at any $n<2p$?
+\end{question}
+
+\begin{thmC}
+The answer to Question~\ref{conj:main} is yes when $\sum_y w(y)\le p+3$, and when $\varphi$ is affine.
+Hence there is no bad coset at $n$ for $p\le n\le p+3$ with $n<2p$.
+\end{thmC}
+
+The answer is also yes for $p\le 7$, by Theorem~B, and for $p=11$ and $13$, by exhaustive computation
+(Proposition~\ref{prop:p1113}); these cases are computed, not proved by hand. Integrality of the
+weights is needed (Remark~\ref{rem:noslack}(d)).
+
+Section~\ref{sec:2p2} studies chain elements with two blocks at degree $2p+2$: bad ones exist for
+$p=3,7,11$; among those whose return map is an affine map with two values exchanged, bad ones occur
+only for $p=7$ and $11$ (with $p\ge5$); and by exhaustive computation none exist for $p=5$ and $p=13$. These statements concern chain elements only,
+not all cosets at degree $2p+2$.
+
+Section~\ref{sec:sizes} turns to the sizes $M_p(n)$. A bad coset $gP$
+gives the $p$-singular family $P\cup gP$ of size $2|P|$ (Lemma~\ref{lem:double}). The upper bounds of
+Propositions~\ref{prop:binom} and~\ref{prop:binomq}, $\binom{2n-2}{n-1}$ and, when a prime other than
+$p$ divides $n$, $\binom{2n-4}{n-2}$, are rank bounds modelled on the Oddtown theorem of
+Berlekamp~\cite{Be} and the linear algebra method of Babai and Frankl~\cite{BF}: a matrix indexed by the
+family is diagonal with non-zero diagonal, yet is a sum of few matrices of rank one. For large $n$ they
+are far smaller than the elementary permutation-code bound $n!/(p-1)!$. In our range smaller bounds come
+from exact linear programming certificates and from computer search; for example $M_3(7)=18$,
+$24\le M_3(8)\le72$, $M_5(6)=9$ with one maximum family up to equivalence, and $M_5(9)=16$
+(Table~\ref{tab:values} lists all values). Two product rules give the existence
+of the growth rate $c_p=\lim_n M_p(n)^{1/n}$, with $1.755<c_3\le4$. For $p=2$, Sylow subgroups attain
+Lindzey's bound at every power of two \cite{L}. For $p=3$ the answer is different:
+
+\begin{thmD}
+For $p=3$ a Sylow subgroup of $S_n$ is a $3$-singular family of the largest size exactly when $n\le4$.
+\end{thmD}
+
+This is Theorem~\ref{thm:sylowbeat}; its proof rests on explicit families that can be checked pair by
+pair, not on an exhaustive search.
+
+Sections~\ref{sec:setting}, \ref{sec:degrees}, \ref{sec:least} and \ref{sec:sizes} make statements
+about all cosets or all families. Sections~\ref{sec:chain}, \ref{sec:exist} and \ref{sec:2p2} are
+about chain elements (Definition~\ref{def:chain}); Section~\ref{sec:below} is about pairs
+$(\varphi,w)$, which by Lemma~\ref{lem:range} cover all cosets at degrees below $2p$.
+
+\section{Setting}\label{sec:setting}
+Permutations are composed from right to left: $g\circ h$, also written $gh$, applies $h$ first. An
+element is \emph{$p$-regular} if its order is prime to $p$, that is, if none of its cycles has length
+divisible by $p$. A coset $gP$ is bad when every member has \emph{some cycle whose length is divisible
+by $p$}; the length need not be $p$ or $2p$. In the bad coset at $p=5$, $n=18$ of
+Remark~\ref{rem:small}, fifty members have cycle type $(15,3)$: each is $5$-singular, its only cycle of
+length divisible by $5$ has length $15$, and it is not a $5$-element.
+
+\begin{lemma}\label{lem:inv}
+\textup{(a)} Whether there is a bad coset at $n$ depends neither on the choice of $P$ nor on taking left
+cosets $gP$ or right cosets $Pg$. \textup{(b)} For $h\in P$, $hgP$ is bad if and only if $gP$ is bad.
+\textup{(c)} For $\nu$ in the normaliser of $P$, $(\nu g\nu^{-1})P$ is bad if and only if $gP$ is bad.
+\end{lemma}
+
+\begin{proof}
+For $x\in S_n$ we have $x(gP)x^{-1}=(xgx^{-1})(xPx^{-1})$, and conjugation preserves orders. Sylow
+subgroups are conjugate and $Pg=g^{-1}(gP)g$; this gives (a), and (c) is the case $xPx^{-1}=P$. For
+(b), $hgx=h(gxh)h^{-1}$, and $xh$ runs over $P$ when $x$ does, so $hgP=h(gP)h^{-1}$.
+\end{proof}
+
+\begin{proposition}\label{prop:max}
+A Sylow $p$-subgroup $P$ of $S_n$ is a $p$-singular family. It is inclusion-maximal among
+$p$-singular families if and only if there is no bad coset at $n$.
+\end{proposition}
+
+\begin{proof}
+Two distinct elements of $P$ differ by a non-trivial $p$-element. For $g\notin P$ the family
+$P\cup\{g\}$ is $p$-singular if and only if every $g^{-1}h$, $h\in P$, has order divisible by $p$, that
+is, if and only if $g^{-1}P$ is bad. Inversion sends $g^{-1}P$ to $Pg$, which is conjugate to $gP$;
+thus either test works. A bad coset is never $P$ itself, since $1\in P$. Lemma~\ref{lem:inv}(a)
+removes the dependence on $P$.
+\end{proof}
+
+\begin{lemma}[Doubling]\label{lem:double}
+If $gP$ is a bad coset of a Sylow $p$-subgroup $P$ of a finite group, then $P\cup gP$ is a $p$-singular
+family of size $2|P|$.
+\end{lemma}
+
+\begin{proof}
+The cosets are disjoint, since $1\in P$ is $p$-regular and so $gP\ne P$. Two distinct members of one
+coset differ by a non-trivial element of $P$: $(gx)^{-1}(gy)=x^{-1}y$. For $x,y\in P$ the quotient
+$x^{-1}(gy)$ is conjugate to $gyx^{-1}\in gP$, so its order is divisible by $p$, and $(gy)^{-1}x$ is its
+inverse.
+\end{proof}
+
+The proof uses only conjugacy invariance, inverses and the fact that the non-identity elements of $P$
+have order divisible by $p$, so the lemma holds for any $p$-subgroup $P$.
+
+The bad cosets at the least degrees of Theorem~B lie in $A_n$ (Remark~\ref{rem:small} and
+Theorem~\ref{thm:refl}), so the lemma gives $p$-singular families of sizes $18$, $250$, $98$ and $242$ inside
+$A_8$, $A_{18}$, $A_{16}$ and $A_{24}$ for $p=3,5,7,11$. At $p=3$ Proposition~\ref{prop:M38} gives $24$.
+
+\subsection*{The Sylow subgroup for \texorpdfstring{$n<p^2$}{n<p\textasciicircum 2}}
+Write $n=kp+r$ with $0\le r\le p-1$ and $0\le k\le p-1$. The points are $(j,x)$ with $1\le j\le k$ and
+$x\in\Z_p$ (the block $B_j$), and $r$ extra points. Let $a_j$ be the $p$-cycle $(j,x)\mapsto(j,x+1)$. Then
+$P=\langle a_1,\dots,a_k\rangle$ has order $p^k$, the full power of $p$ in $n!$, so it is a Sylow
+$p$-subgroup of $S_n$, and of $A_n$ since $p$ is odd. It fixes the extra points. For
+$h=a_1^{s_1}\cdots a_k^{s_k}$ put $s(h)=s_1+\dots+s_k\in\Z_p$.
+
+\section{Moving between degrees}\label{sec:degrees}
+
+\begin{lemma}[No carry]\label{lem:nocarry}
+Let $n=n_1+n_2$, where adding $n_1$ and $n_2$ in base $p$ produces no carry. If there is a bad coset at
+$n_1$, there is one at $n$. If the first consists of even permutations, so does the second.
+\end{lemma}
+
+\begin{proof}
+By Legendre's formula the power of $p$ in $n!$ is $(n-s_p(n))/(p-1)$, where $s_p$ is the sum of the
+digits in base $p$. No carry means $s_p(n)=s_p(n_1)+s_p(n_2)$, so $n!$ and $n_1!\,n_2!$ contain the same
+power of $p$. Hence for Sylow subgroups $P_i$ of $S_{n_i}$ the group $P_1\times P_2\le S_{n_1}\times
+S_{n_2}\le S_n$ is a Sylow $p$-subgroup of $S_n$. If $gP_1$ is bad, every member $(gh_1,h_2)$ of the coset
+$(g,1)(P_1\times P_2)$ has order divisible by the order of $gh_1$, hence by $p$. The members are even when
+the $gh_1$ are, since $P_2$ consists of even permutations.
+\end{proof}
+
+\begin{corollary}\label{cor:small}
+\textup{(a)} There is no bad coset at $n<p$. \textup{(b)} If $p\nmid n$ and there is a bad coset at
+$n-1$, there is one at $n$; equivalently, if $p\nmid n$ and there is no bad coset at $n$, there is none
+at $n-1$.
+\end{corollary}
+
+\begin{proof}
+(a) $P$ is trivial and no element of $S_n$ has order divisible by $p$. (b) Lemma~\ref{lem:nocarry} with
+$n_2=1$: there is no carry exactly when the last digit of $n-1$ is not $p-1$.
+\end{proof}
+
+\emph{The no-carry hypothesis cannot be dropped.} A Sylow $3$-subgroup has $8!/9=4{,}480$ cosets in $S_8$ and
+$9!/81=4{,}480$ cosets in $S_9$. By computation, exactly $24$ of them are bad in $S_8$ and none is bad in
+$S_9$, although $9=8+1$. So a Sylow $3$-subgroup of $S_9$ is inclusion-maximal
+(Proposition~\ref{prop:max}), although $M_3(9)\ge90>81$ (Proposition~\ref{prop:big}(b)). The count was
+made by two programs written independently, which test every member of every coset; one of them tests
+left and right cosets.
+
+The next two reductions make the exhaustive searches of Section~\ref{sec:least} feasible.
+
+\begin{lemma}[One extra point]\label{lem:one}
+Let $n=kp+1$ with $1\le k<p$ and extra point $q$, and suppose there is no bad coset at $n-1$. Then there
+is a bad coset at $n$ if and only if there is one with $g(q)=(1,0)$. Exactly $(n-1)!/p^k$ cosets $gP$ have
+$g(q)=(1,0)$.
+\end{lemma}
+
+\begin{proof}
+$P$ fixes $q$, so $g(q)$ is the same for all members of $gP$; this gives the count. If $g(q)=q$, the
+members of $gP$ fix $q$ and restrict to a coset of $P$ in the symmetric group on the $kp$ block points,
+with the same orders: not bad, by assumption. Otherwise $g(q)$ is a block point. Conjugation by a
+permutation of the blocks, which normalises $P$ and fixes $q$, moves it into $B_1$
+(Lemma~\ref{lem:inv}(c)), and left multiplication by a power of $a_1$ moves it to $(1,0)$
+(Lemma~\ref{lem:inv}(b)).
+\end{proof}
+
+\begin{proposition}[Two extra points]\label{prop:two}
+Let $n=kp+2$ with $2\le k<p$ and extra points $q_0,q_1$, and suppose there is no bad coset at $n-1$ nor
+at $n-2$. Then there is a bad coset at $n$ if and only if there is one with
+\[
+(g(q_0),g(q_1))\in\bigl\{\,((1,0),(1,1)),\ ((1,0),(2,0)),\ ((1,0),q_0)\,\bigr\}.
+\]
+Each of the three cases contains exactly $(n-2)!/p^k$ cosets.
+\end{proposition}
+
+\begin{proof}
+The pair $(u,v)=(g(q_0),g(q_1))$ depends only on the coset. Under $g\mapsto hg$, $h\in P$, it becomes
+$(h(u),h(v))$; under $g\mapsto\nu g\nu^{-1}$ with $\nu$ in the normaliser fixing $q_0,q_1$ it becomes
+$(\nu(u),\nu(v))$; under conjugation by $\tau=(q_0\,q_1)$, which commutes with $P$, it becomes
+$(\tau(v),\tau(u))$. All three preserve badness (Lemma~\ref{lem:inv}).
+
+\emph{Reducible pairs.} If $u=q_0$ or $v=q_1$, every member fixes an extra point and the coset restricts
+to a coset at $n-1$ with the same orders. If $(u,v)=(q_1,q_0)$, every member contains the transposition
+$(q_0\,q_1)$; the coset restricts to a coset at $n-2$, and since $p$ is odd divisibility of orders by $p$
+is unchanged. Neither is bad, by assumption.
+
+\emph{The other pairs.} If $u=q_1$, then $v$ is a block point and conjugation by $\tau$ gives the pair
+$(v,q_0)$. So we may take $u$ in a block; a block permutation and a power of $a_1$ move $u$ to $(1,0)$
+without moving an extra point. If now $v=q_0$ we are in the third case. If $v=(1,x)$ with $x\neq0$, the
+map $(1,y)\mapsto(1,x^{-1}y)$, identity elsewhere, normalises $P$, fixes $(1,0)$ and moves $v$ to
+$(1,1)$. If $v\in B_j$ with $j\ge2$, a block permutation fixing $B_1$ pointwise moves $B_j$ to $B_2$, and a
+power of $a_2$ moves $v$ to $(2,0)$.
+
+\emph{Count.} Exactly $(n-2)!$ permutations have a given pair, and the $p^k$ members of a coset share it.
+\end{proof}
+
+\section{Chain elements and the return map}\label{sec:chain}
+The statements of this section are about chain elements, except Lemma~\ref{lem:range}, which covers all
+cosets at degrees $p\le n<2p$.
+
+\begin{definition}\label{def:chain}
+Let $n=kp+r$ with $1\le k\le p-1$ and $0\le r\le p-1$. Let $\varphi$ be a permutation of $\Z_p$ and
+$e\colon\Z_p\to\{0,1,2,\dots\}$ with $\sum_y e(y)=r$. The \emph{chain element} $g=g(\varphi,e)$ sends
+$(j,x)\mapsto(j+1,x)$ for $j<k$, and sends $(k,y)$ through $e(y)$ extra points to $(1,\varphi(y))$;
+each extra point lies on exactly one of these paths. The \emph{weight} of $y$ is $w(y)=k+e(y)$, and
+$\sigma_s(y)=\varphi(y)+s$ for $s\in\Z_p$.
+\end{definition}
+
+\begin{lemma}[Chain lemma]\label{lem:chain}
+Let $g=g(\varphi,e)$ and $h\in P$ with $s=s(h)$. The cycles of $g\circ h$ correspond to the cycles $C$ of
+$\sigma_s$, and the cycle belonging to $C$ has length $\sum_{y\in C}w(y)$. So $gP$ is bad if and only if
+for every $s\in\Z_p$ some cycle of $\sigma_s$ has weight divisible by $p$.
+\end{lemma}
+
+\begin{proof}
+Let $h=a_1^{s_1}\cdots a_k^{s_k}$. Starting at $(1,x)$, the map $g\circ h$ visits $(2,x+s_1)$,
+$(3,x+s_1+s_2)$, \dots, $(k,x+s_1+\dots+s_{k-1})$. The next step applies $h$, reaching $(k,y)$ with
+$y=x+s$, and then $g$, which runs through $e(y)$ extra points (fixed by $h$) and arrives at
+$(1,\varphi(y))$. So the first return to $B_1$ happens after $k+e(y)$ steps and is the map
+$x\mapsto\varphi(x+s)$; in the coordinate $y=x+s$ this is $y\mapsto\varphi(y)+s=\sigma_s(y)$. Every point
+lies on exactly one such path.
+\end{proof}
+
+For $k\ge2$ chain elements are special. For one block, deleting the cycles that lie entirely on extra
+points reduces every coset to a chain element without changing badness (proof of Lemma~\ref{lem:range}).
+
+\begin{lemma}[The range $p\le n<2p$]\label{lem:range}
+Let $p\le n<2p$. There is a bad coset at $n$ if and only if there are a permutation $\varphi$ of $\Z_p$
+and weights $w\colon\Z_p\to\{1,2,\dots\}$ with $\sum_y w(y)\le n$ such that for every $s\in\Z_p$ some
+cycle of $\sigma_s$ has weight exactly $p$.
+\end{lemma}
+
+\begin{proof}
+Here $k=1$, $P=\langle a\rangle$ and $r=n-p$. Let $g\in S_n$. For $y\in B_1$ let $\varphi(y)$ be the first
+point of $B_1$ on the path $g(y),g^2(y),\dots$, and $e(y)$ the number of extra points passed before it.
+The extra points on no such path form cycles of $g$ of length at most $r<p$; they are cycles of every
+member $g\circ a^s$ as well and do not affect badness. On the remaining points $g$ is the chain element
+$g(\varphi,e)$, of total weight $\sum w\le n<2p$. By Lemma~\ref{lem:chain} the other cycles of $g\circ
+a^s$ have the weights of the cycles of $\sigma_s$, and a positive weight below $2p$ is divisible by $p$
+only if it equals $p$. Conversely, a pair $(\varphi,w)$ of total weight $p+r'\le n$ gives the chain element
+at $p+r'$, extended by $n-p-r'$ fixed points.
+\end{proof}
+
+So a positive answer to Question~\ref{conj:main} is equivalent to the absence of bad cosets below
+$2p$ (Lemma~\ref{lem:range} and Corollary~\ref{cor:small}). Call a pair $(\varphi,w)$ with $\sum w<2p$
+\emph{bad} if every $\sigma_s$ has a cycle of weight exactly $p$; the question asks whether there is
+none.
+Write $\sum_y w(y)=p+r$ and $e=w-1$, so $0\le r\le p-1$ and $\sum e=r$.
+
+\section{Existence}\label{sec:exist}
+In this section $g$ is a chain element and $P$ is the subgroup of Section~\ref{sec:setting}.
+
+\begin{theorem}[Reflections]\label{thm:refl}
+Let $(p+1)/2\le r\le p-1$ and let $D\subseteq\Z_p$ have $r$ elements. Let $k=p-1$, $\varphi(y)=-y$,
+$e=1$ on $D$ and $e=0$ elsewhere, so $n=p(p-1)+r$. Then every element of $gP$ has a cycle of length $p$
+or $2p$; in particular $gP$ is bad. The coset lies in $A_n$ if and only if $r\equiv(p+1)/2\pmod2$.
+\end{theorem}
+
+\begin{proof}
+$\sigma_s(y)=s-y$ is a reflection: it fixes $y_0=s/2$ and exchanges the two points of each of the
+$(p-1)/2$ pairs $\{y,s-y\}$. By Lemma~\ref{lem:chain} the cycle through $y_0$ has length $(p-1)+e(y_0)$,
+which is $p$ if $y_0\in D$. If $y_0\notin D$, the $r\ge(p+1)/2$ elements of $D$ lie in $(p-1)/2$ pairs, so
+some pair lies inside $D$, and its cycle has length $2(p-1)+2=2p$.
+
+Sign: $g$ is the member with $s=0$ and has $1+(p-1)/2$ cycles, so its sign is
+$(-1)^{n-1-(p-1)/2}=(-1)^{r+(p+1)/2}$, as $p(p-1)$ is even. $P$ consists of even permutations.
+\end{proof}
+
+The case $r=(p+1)/2$ gives $n=p^2-(p-1)/2$, always inside $A_n$: degrees $8$, $23$, $46$ for $p=3,5,7$.
+The case $r=p-1$, $D=\Z_p\setminus\{0\}$, gives $n=p^2-1$, inside $A_n$ only for $p\equiv3\pmod4$. The
+bound on $r$ is needed for this proof: with $r=(p-1)/2$ and $D=\{1,\dots,(p-1)/2\}$ the element $g$
+itself has no cycle of length $p$ or $2p$, and for $p=3,5$ that coset is not bad ($6$ of $9$ and $250$
+of $625$ members are $p$-regular).
+
+\begin{theorem}[Primitive root]\label{thm:prim}
+Let $a$ be a primitive root mod $p$, $k=p-1$, $\varphi(y)=ay$, $e(0)=0$ and $e(y)=1$ for $y\ne0$, so
+$n=p^2-1$. Then every element $gh$, $h\in P$, of $gP$ has exactly two cycles, of lengths $p$ and $p^2-p-1$ if $s(h)\neq0$,
+and $p-1$ and $p(p-1)$ if $s(h)=0$. So $gP$ is bad and lies in $A_n$.
+\end{theorem}
+
+\begin{proof}
+$\sigma_s(y)=ay+s$ fixes $z=s/(1-a)$ and satisfies $\sigma_s(y)-z=a(y-z)$, so the other $p-1$ points form
+one cycle. If $s\ne0$ then $z\ne0$: the fixed point gives a cycle of length $(p-1)+1=p$, and the rest has
+length $n-p$. If $s=0$ then $z=0$: the lengths are $p-1$ and $(p-1)(p-1)+(p-1)=p(p-1)$. Two cycles and $n$
+even give an even permutation.
+\end{proof}
+
+\begin{theorem}[Three extra points]\label{thm:three}
+Let $p\ge7$, $k=(p-1)/2$, $\varphi(y)=-y$, and $e=1$ on $T=\{0,1,3\}$, $e=0$ elsewhere, so
+$n=p(p-1)/2+3$. Then every element of $gP$ has a cycle of length $p$, and $gP$ lies in $A_n$.
+\end{theorem}
+
+\begin{proof}
+A pair $\{y,s-y\}$ of $\sigma_s$ with exactly one point in $T$ gives a cycle of length $2k+1=p$. Such a
+pair exists unless $T=s-T$. A reflection that maps a set of three points to itself fixes one of them,
+so $s=2t$ with $t\in T$, that is $s\in\{0,2,6\}$, and exchanges the other two: $1+3=0$, or $0+3=2$, or
+$0+1=6$ in $\Z_p$. This needs $p\mid4$, $p\mid1$ or $p\mid5$. So for $p\ge7$ no $s$ has $T=s-T$.
+
+Sign: $g$ has the cycles of $\sigma_0$, namely the fixed point $0$ and $(p-1)/2$ pairs, so $n$ minus the
+number of cycles is $p(p-1)/2+3-1-(p-1)/2=(p-1)^2/2+2$, which is even.
+\end{proof}
+
+For $p=5$ the same data ($n=13$) fail, in agreement with the later Theorem~\ref{thm:least}: $T=1-T$, and $5$ of the $25$ members are
+$5$-regular.
+
+Two variations of Theorem~\ref{thm:three} use more marks or heavier marks.
+
+\begin{proposition}[Three marks, multiplicative return map]\label{prop:marks}
+Let $p\ge5$, let $d\ge2$ divide $p-1$, $k=(p-1)/d$, let $a\in\Z_p^*$ have order $d$, $H=\langle a\rangle$ and
+$D=H\cup\{0\}$, and put
+\[
+R(D)=\Bigl\{\tfrac{z-x}{y-x}:x,y,z\in D,\ x\ne y\Bigr\}\subseteq\Z_p .
+\]
+If $t\notin R(D)$, the chain element with $k$ blocks, $\varphi(y)=ay$ and $e=1$ on $T=\{0,1,t\}$, $e=0$
+elsewhere, at $n=kp+3$, gives a bad coset inside $A_n$. Such a $t$ exists whenever $p>d^2+1$.
+\end{proposition}
+
+\begin{proof}
+Here $n=kp+3<p^2$ and $r=3\le p-1$, so Definition~\ref{def:chain} applies, and $0,1\in R(D)$ (take $z=x$ or
+$z=y$), so $t\ne0,1$. The map $\sigma_s(y)=ay+s$ fixes $b=s/(1-a)$ and satisfies $\sigma_s(y)-b=a(y-b)$, so
+its other cycles are the $k$ circles $b+vH$, $v\ne0$, of $d$ points each. A circle containing exactly one
+mark has weight $kd+1=p$, and by Lemma~\ref{lem:chain} the corresponding member has a cycle of length $p$.
+Suppose that for some $s$ no circle contains exactly one mark. At most one mark is the fixed point $b$, so
+at least two marks lie on circles, and each circle holds none or at least two of them; as there are at
+most three, they all lie on one circle $b+vH$. Then $T\subseteq b+vD$: write $0=b+vx$, $1=b+vy$, $t=b+vz$
+with $x,y,z\in D$ distinct. Then $t=(z-x)/(y-x)\in R(D)$, a contradiction.
+
+Sign: the member $g$ (shift $0$) has the cycles of $\sigma_0$, namely $k+1$ of them, and
+$n-(k+1)=k(p-1)+2$ is even; $P$ consists of even permutations.
+
+Count: the ratios with $z\in\{x,y\}$ are $0$ and $1$. The ordered triples of distinct points of $D$ number
+$(d+1)d(d-1)$, and multiplying all three by an element of $H$ permutes them freely without changing the
+ratio. So $|R(D)|\le2+(d+1)(d-1)=d^2+1$, and some $t\in\Z_p$ lies outside $R(D)$ when $p>d^2+1$.
+\end{proof}
+
+For $d=2$ the map is the reflection $y\mapsto-y$ of Theorem~\ref{thm:three}.
+
+\begin{theorem}[Heavy marks]\label{thm:third}
+Let $p\ge7$, let $u$ be the largest integer with $u\le(p-1)/3$ and $u\equiv1\pmod4$, and let $k=(p-u)/2$.
+The chain element with $k$ blocks, $\varphi(y)=-y$ and $e=u$ on $T=\{0,1,3\}$, $e=0$ elsewhere, at
+\[
+n=kp+3u=\frac{p^2-(p-6)u}{2},
+\]
+gives a bad coset inside $A_n$. Since $u\ge(p-1)/3-4$, $n=p^2/3+O(p)$.
+\end{theorem}
+
+\begin{proof}
+As $p\ge7$, $u=1$ is admissible, so $u\ge1$; $u$ and $p$ are odd, so $k$ is an integer, and $1\le k\le p-1$,
+$r=3u\le p-1$, so Definition~\ref{def:chain} applies. As in the proof of Theorem~\ref{thm:three}, for every
+$s$ some pair $\{y,s-y\}$ of $\sigma_s$ contains exactly one mark, because no reflection maps $T$ to itself
+when $p\ge7$; its weight is $2k+u=p$, and Lemma~\ref{lem:chain} gives a cycle of length $p$.
+
+Sign: $g$ has the $(p+1)/2$ cycles of $\sigma_0$; put $N=n-(p+1)/2$, so
+$2N=p^2-p-1-(p-6)u$. As $u\equiv1\pmod4$, $(p-6)u\equiv p-6\pmod 4$, so
+$2N\equiv p^2-2p-3=(p-3)(p+1)\equiv0\pmod 4$, since $p-3$ and $p+1$ are even. So $N$ is even and $g$ is an
+even permutation; $P$ consists of even permutations.
+
+Size: $u>(p-1)/3-4$ by maximality, so $n=\bigl(p^2-(p-6)u\bigr)/2=p^2/2-p^2/6+O(p)=p^2/3+O(p)$.
+\end{proof}
+
+The degree $p(p-1)/2+3$ of Theorem~\ref{thm:three} is about $p^2/2$; Theorem~\ref{thm:third} lowers the
+leading constant to $1/3$.
+
+\begin{corollary}\label{cor:inf}
+For every odd prime $p$ there are infinitely many $n$ with a bad coset of a Sylow $p$-subgroup inside
+$A_n$, namely every $n=n_1+n_2$ without carry in base $p$ with $n_1$ one of the degrees of
+Theorems~\ref{thm:refl} (with $r\equiv(p+1)/2\pmod 2$), \ref{thm:prim}, \ref{thm:three} and~\ref{thm:third}
+and Proposition~\ref{prop:marks}. For such $n$
+a Sylow $p$-subgroup of $S_n$, and of $A_n$, is not an inclusion-maximal $p$-singular family.
+\end{corollary}
+
+\begin{proof}
+Theorems~\ref{thm:refl}, \ref{thm:prim}, \ref{thm:three} and~\ref{thm:third}, Proposition~\ref{prop:marks},
+Lemma~\ref{lem:nocarry} and Proposition~\ref{prop:max}. For
+$A_n$ the argument of Proposition~\ref{prop:max} applies verbatim, since a Sylow $p$-subgroup of $S_n$ is
+one of $A_n$ and the cosets found lie in $A_n$.
+\end{proof}
+
+This proves Theorem~A.
+
+\begin{remark}[Small examples]\label{rem:small}
+Number the points $0,\dots,n-1$; $P$ is generated by the $p$-cycles $x\mapsto x+1$ on consecutive blocks
+of $p$ points, and $g$ is given as the list $g(0),\dots,g(n-1)$; $\varphi$ is given as the list
+$\varphi(0),\dots,\varphi(p-1)$. All three are chain elements and even permutations. Figure~\ref{fig:coset}
+shows the members of the coset at $p=5$, $n=18$.
+\begin{itemize}
+\item $p=5$, $n=18$ ($k=3$, $\varphi=(0,2,1,3,4)$, $e=(0,0,0,1,2)$):
+$g=5\ 6\ 7\ 8\ 9\ 10\ 11\ 12\ 13\ 14\ 0\ 2\ 1\ 15\ 16\ 3\ 17\ 4$. Cycle types of the $125$ members:
+$(6,5,4,3)$ $25$ times, $(10,8)$ $50$ times, $(15,3)$ $50$ times. In the $50$ members of type $(15,3)$
+the only cycle of length divisible by $5$ is a $15$-cycle: a bad coset need not have a cycle of length
+$p$ or $2p$ in every member.
+\item $p=7$, $n=16$ ($k=2$, $\varphi=(0,5,1,4,2,6,3)$, $e=1$ at $y=5,6$):
+$g=7\ 8\ 9\ 10\ 11\ 12\ 13\ 0\ 5\ 1\ 4\ 2\ 14\ 15\ 6\ 3$. Types of the $49$ members: $(7,4,3,2)$ $14$
+times, $(9,7)$ $14$ times, $(14,2)$ $21$ times.
+\item $p=11$, $n=24$ ($k=2$, $\varphi=(0,1,4,7,10,2,5,8,9,3,6)$, $e=1$ at $y=9,10$):
+$g=11\ 12\ \dots\ 21\ 0\ 1\ 4\ 7\ 10\ 2\ 5\ 8\ 9\ 22\ 23\ 3\ 6$. Types of the $121$ members:
+$(11,6,4,3)$, $(11,9,2,2)$ and $(13,11)$ $22$ times each, $(22,2)$ $55$ times.
+\end{itemize}
+\end{remark}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\textwidth]{figA.png}
+\caption{The $125$ members $gh$, $h\in P$, of two cosets of the Sylow $5$-subgroup $P$ of $S_{18}$,
+laid out by the exponents of $h$ on the three blocks. Left: the bad coset of Remark~\ref{rem:small}; every
+member is $5$-singular, of cycle type $(15,3)$, $(10,8)$ or $(6,5,4,3)$ ($50$, $50$ and $25$ members). Right: a
+coset $g'P$ for a randomly chosen $g'$; its $79$ $5$-regular members are the crossed boxes.}\label{fig:coset}
+\end{figure}
+
+\section{No bad coset below \texorpdfstring{$2p$}{2p}: partial results}\label{sec:below}
+Throughout, $(\varphi,w)$ is a pair as in Question~\ref{conj:main}, of total weight $p+r$ with $0\le
+r\le p-1$, and $e=w-1$. By Lemma~\ref{lem:range}, statements about all such pairs are statements about
+all cosets at the degrees below $2p$. Four facts hold for every pair.
+\begin{enumerate}
+\item[(A)] Every $y$ is a fixed point of $\sigma_s$ for exactly one $s$, namely $s=y-\varphi(y)$.
+\item[(B)] The number of cycles of $\sigma_s$ has the same parity for all $s$: $\sigma_s$ is $\varphi$
+followed by a translation, and a translation of $\Z_p$ is an even permutation.
+\item[(C)] If the pair is bad, let $D_s$ be the cycle of $\sigma_s$ of weight $p$ (unique, since the total
+is below $2p$) and $E_s$ its complement, of weight $r$. Then every fixed point of $\sigma_s$ lies in $E_s$,
+and $w(y)\le r$ for all $y$.
+\item[(D)] If the pair is bad and $r\ge1$, the $p$ sets $E_s$ are pairwise distinct, and so are the $p$
+cycles $D_s$.
+\end{enumerate}
+
+\begin{proof}[Proof of \textup{(C)}]
+If $w(y)>p$, no cycle through $y$ has weight $p$ and the rest weighs less than $p$, so the pair is not
+bad. If $w(y)=p$, take $s$ for which $y$ is not fixed (by (A), all but one): $D_s$ cannot contain $y$,
+since then $D_s=\{y\}$, and cannot avoid it, since the rest weighs $r<p$. So $w(y)<p$ for all $y$; a fixed
+point is a cycle of weight $\ne p$ and lies in $E_s$; and by (A) every $y$ lies in some $E_s$, so
+$w(y)\le r$.
+\end{proof}
+
+\begin{proof}[Proof of \textup{(D)}]
+$E_s$ is a union of cycles of $\sigma_s$, so $\varphi(E_s)+s=E_s$. If $E_s=E_t=U$ with $s\ne t$, then
+$U=\varphi(U)+s=(\varphi(U)+t)+(s-t)=U+(s-t)$. A subset of $\Z_p$ mapped to itself by a non-zero
+translation is empty or all of $\Z_p$, since $s-t$ generates $\Z_p$. But $U$ is not empty, as its weight
+is $r\ge1$, and not $\Z_p$, as $D_s$ is not empty. The $D_s$ are the complements of the $E_s$.
+\end{proof}
+
+Fact (D) is not used below.
+
+\begin{theorem}\label{thm:r3}
+No pair $(\varphi,w)$ of total weight $p+r$ with $r\le3$ \textup{(}and $r\le p-1$\textup{)} is bad. Hence
+there is no bad coset at $n$ for $p\le n\le p+3$, $n<2p$.
+\end{theorem}
+
+\begin{proof}
+Suppose the pair is bad. Call $y$ light if $w(y)=1$ and heavy otherwise. $E_s$ is a union of cycles of
+$\sigma_s$, and $\sigma_s$ has one cycle more than it has inside $E_s$.
+
+$r=0$: every $E_s$ is empty, so no $\sigma_s$ has a fixed point, against (A).
+
+$r=1$: by (C) all weights are at most $1$, so the total is at most $p$.
+
+$r=2$: by (C) the heavy points are $y_1,y_2$, of weight $2$. For the $s$ fixing $y_1$, $E_s=\{y_1\}$ and
+$\sigma_s$ has $2$ cycles; by (B) every $\sigma_s$ has an even number of cycles. If a light point were fixed
+by some $\sigma_s$, then $E_s$ would consist of two light points, both fixed, and $\sigma_s$ would have $3$
+cycles. So no light point is ever fixed, against (A), since there are $p-2\ge1$ light points.
+
+$r=3$ (so $p\ge5$): by (C) the heavy weights are $\{3,2\}$ or $\{2,2,2\}$.
+\emph{Weights $3,2$ at $y_1,y_2$.} The $s$ fixing $y_1$ has $E_s=\{y_1\}$: $2$ cycles. The $s$ fixing $y_2$
+has $E_s=\{y_2,u\}$ with $u$ light, both fixed: $3$ cycles. This contradicts (B).
+\emph{Weights $2,2,2$.} The $s$ fixing $y_1$ has $E_s=\{y_1,u\}$ with $u$ light, both fixed: $3$ cycles.
+So every $\sigma_s$ has an odd number of cycles and exactly $2$ cycles inside $E_s$. Then $E_s$ is a heavy
+point and a light point, both fixed, or three light points forming a fixed point and a $2$-cycle. Either
+way $\sigma_s$ has exactly one light fixed point. Over the $p$ values of $s$ this gives $p$ light fixed
+points, but by (A) their number is the number of light points, $p-3$.
+
+The statement on cosets follows from Lemma~\ref{lem:range}.
+\end{proof}
+
+\begin{theorem}[Affine return maps]\label{thm:affine}
+Let $\varphi(y)=cy+b$ with $c\ne0$. Then no pair $(\varphi,w)$ with $\sum w<2p$ is bad.
+\end{theorem}
+
+\begin{proof}
+Let $d$ be the multiplicative order of $c$, $H=\langle c\rangle$ and $m=(p-1)/d$. Put
+$A=\sum_y e(y)^2$ and, for a set $C$, $e(C)=\sum_{y\in C}e(y)$. Suppose the pair is bad.
+
+\emph{Step 0: $c=1$.} For $s\ne-b$, $\sigma_s$ is one cycle of weight $p+r$, so $r=0$. Then $\sigma_{-b}$ is
+the identity and all its cycles have weight $1\ne p$. From now on $c\ne1$.
+
+\emph{Step 1: circles.} $\sigma_s$ fixes $z=(b+s)/(1-c)$, and $\sigma_s(y)-z=c(y-z)$. So the other cycles are
+the $m$ circles $z+uH$, $u\ne0$, of $d$ points each, and $z$ runs through $\Z_p$ with $s$. A circle $C$ has
+weight $d+e(C)$, so it has weight $p$ if and only if $e(C)=M:=p-d$. Suppose some point $z_0$ has weight
+$p$, that is $e(z_0)=p-1=r$. Then $e$ vanishes elsewhere, and around a centre $z\ne z_0$ the fixed point
+has weight $1$ and the circles have $e$-mass $0$ or $p-1$, never $M$ (as $1<d<p$): the pair would not be
+bad. So for every centre $z$ there is a circle $C_z$ around $z$ with $e(C_z)=M$. Put $f=r-M$; then $0\le
+f\le d-1$.
+
+\emph{Step 2: Lemma A.} $z\notin C_z$, so $e(z)\le f$ for every $z$. Hence $M=e(C_z)\le df\le d(d-1)$, and
+$A\le fr$. In particular $p\le d^2$, so $m<d$.
+
+\emph{Step 3: $m=1$.} The only circle around $z$ is $\Z_p\setminus\{z\}$ and $M=1$, so $e(z)=r-1$ for all
+$z$; summing gives $r=p(r-1)$, that is $r(p-1)=p$, which is impossible.
+
+\emph{Step 4: counting.} Two points $y\ne y'$ lie on a common circle around $z$ if and only if
+$(y-z)/(y'-z)=\eta$ for some $\eta\in H\setminus\{1\}$, that is $z=(y-\eta y')/(1-\eta)$: for exactly $d-1$
+centres. A point lies on a circle around each of the $p-1$ other centres. So, summing over all circles,
+\[
+\sum_C e(C)^2=(p-1)A+(d-1)(r^2-A)=(p-d)A+(d-1)r^2.
+\]
+The circles $C_z$ contribute $pM^2$ to the left side. With $A\le fr$,
+\begin{equation}\label{eq:count}
+pM^2\le(p-d)A+(d-1)r^2\le Mfr+(d-1)r^2.
+\end{equation}
+
+\emph{Step 5: $m\ge4$.} The right side of \eqref{eq:count} grows with $f$ (with $r=M+f$). At $f=d-1$ we
+have $r=p-1=md$, and the right side is $(d-1)(p-1)(2p-d-1)=md(d-1)\bigl((2m-1)d+1\bigr)<m(2m-1)d^3$. The
+left side is $(md+1)\bigl((m-1)d+1\bigr)^2>m(m-1)^2d^3$. Since $(m-1)^2\ge2m-1$ for $m\ge4$,
+\eqref{eq:count} fails.
+
+\emph{Step 6: $m=2$.} By Step 2, $d>2$, so $p\ge7$. $H$ is the set of non-zero squares; let $\chi$ be the
+quadratic character and $G(z)=\sum_y e(y)\chi(y-z)$, the difference of the $e$-masses of the two circles
+around $z$. These masses add to $r-e(z)$ and one of them is $M$, so $|G(z)|=q+e(z)$ with $q:=2M-r=p+1-r>0$.
+Since $\sum_z\chi(y-z)\chi(y'-z)$ equals $p-1$ for $y=y'$ and $-1$ otherwise, $\sum_zG(z)^2=pA-r^2$. Hence
+$pq^2+2qr+A=pA-r^2$, that is
+\[
+(p-1)A=(p-1)q^2+(q+r)^2=(p-1)q^2+(p+1)^2,\qquad A=q^2+p+3+\frac{4}{p-1}.
+\]
+For $p\ge7$ this is not an integer.
+
+\emph{Step 7: $m=3$.} Here $p=3d+1$, $M=2d+1$ and $f\le d-1$.
+
+\emph{Lemma B.} Any three distinct points have a centre $z$, different from them, around which they lie on
+three different circles. Indeed, by Step 4 each of the three pairs shares a circle for $d-1$ centres, and
+$3(d-1)<3d-2=p-3$. Around such a centre there are three circles, one point on each, so $C_z$ contains
+exactly one of the three points; the other two lie outside $C_z$, where the $e$-mass is $f$. So among any
+three points two have $e$-sum at most $f$. With the values of $e$ sorted as $e_1\ge e_2\ge e_3\ge\cdots$
+this gives $e_2+e_3\le f$, and $e_1\le f$ by Lemma A.
+
+\emph{Upper bound.} $A\le e_1^2+e_2^2+e_3(r-e_1-e_2)$. This grows with $e_1$ (as $e_1\ge e_3$), so $A\le
+f^2+e_2^2+e_3(M-e_2)$, which grows with $e_3\le\min(e_2,f-e_2)$. For $e_2=t\le f/2$ we get $A\le
+f^2+tM\le f^2+fM/2$. For $t\ge f/2$ we get $A\le f^2+t^2+(f-t)(M-t)$, convex in $t$, with the values
+$f^2+fM/2$ at $t=f/2$ and $2f^2$ at $t=f$; and $2f^2\le f^2+fM/2$ since $M>2f$. So $A\le f^2+fM/2$.
+
+\emph{Lower bound.} Let $\chi$ be a character of $\Z_p^*$ of order $3$ with kernel $H$, extended by
+$\chi(0)=0$, and $\omega=e^{2\pi i/3}$. Then $G(z)=\sum_ye(y)\chi(y-z)=m_0+\omega m_1+\omega^2m_2$, where
+$m_j$ is the $e$-mass of the circle around $z$ on which $\chi(y-z)=\omega^j$, and
+$|G|^2=\sum m_i^2-\sum_{i<j}m_im_j$. Since $\sum_z\chi(y-z)\overline{\chi(y'-z)}$ equals $p-1$ for $y=y'$
+and $-1$ otherwise, $\sum_z|G(z)|^2=pA-r^2$. The masses are $M,a,b$ with $a+b=g_z:=f-e(z)$, so
+$|G(z)|^2=M^2-Mg_z+g_z^2-3ab$. With $\sum_zg_z=pf-r$ and $\sum_zg_z^2=pf^2-2fr+A$ this gives
+\[
+(p-1)A=(p+2)M^2-(p-1)Mf+(p-1)f^2-3\Pi,\qquad \Pi=\sum_z a_zb_z\le\tfrac14\sum_z g_z^2\le\tfrac14pf^2,
+\]
+where the last step uses $0\le g_z\le f$, which is Lemma A.
+Hence $(p-1)A\ge(p-1)(M-f/2)^2+3(M^2-f^2/4)$, so $A>(M-f/2)^2$.
+
+\emph{Conclusion.} $(M-f/2)^2-(f^2+fM/2)=M^2-\tfrac32Mf-\tfrac34f^2$ grows with $M$ for $M\ge2f$ and equals
+$f^2/4\ge0$ at $M=2f$; and $M>2f$. So $A>(M-f/2)^2\ge f^2+fM/2\ge A$, a contradiction.
+
+Steps 0, 3, 5, 6 and 7 cover $c=1$ and every $m$.
+\end{proof}
+
+Theorems~\ref{thm:r3} and \ref{thm:affine} prove Theorem~C.
+
+\begin{remark}[What a positive answer must use]\label{rem:noslack}
+(a) \emph{No slack.} Let $T$ be the number of $s$ for which $\sigma_s$ has a cycle of weight $p$. A
+positive answer says $T\le p-1$, and $T=p-1$ occurs: for $\varphi=\mathrm{id}$, $r=0$; and for $\varphi(y)=-y$
+with one point of weight $p-1$ and all others of weight $1$.
+(b) \emph{Two points of weight $3$.} The first total weight not settled by Theorem~\ref{thm:r3} is
+$p+4$. Take the case of two points of weight $3$. A cycle of weight $p$ has $j$
+heavy and $p-3j$ light points with $j=1$ or $2$ (for $j=0$ it would need $p$ light points), so it is a
+cycle of $p-2$ points through exactly one heavy point or a cycle of $p-4$ points through both; the latter requires $p\ge7$. One may
+take the heavy points to be $0$ and $1$ and $\varphi(0)=0$: for $A(y)=ay+t$ with $a\ne0$, the pair
+$(A\varphi A^{-1},w\circ A^{-1})$ has the return maps $A\sigma_{s/a}A^{-1}$, and replacing $\varphi$ by
+$\varphi-\varphi(0)$ only renames the $\sigma_s$.
+(c) \emph{Cycles, not invariant sets.} For $p=5$, $\varphi(y)=-y$, $w=(2,2,2,2,1)$, every $\sigma_s$ has an
+invariant set of weight $5$ and none has a cycle of weight $5$.
+(d) \emph{Integers.} With real weights at least $1$ the statement fails: $p=5$, $\varphi(y)=2y$, all
+weights $5/4$, total $6.25$; every $\sigma_s$ has a $4$-cycle of weight $5$.
+\end{remark}
+
+\section{The least degree}\label{sec:least}
+The statements of this section are about all cosets of a Sylow $p$-subgroup.
+
+\begin{theorem}[Computer-assisted]\label{thm:least}
+The least $n$ with a bad coset is $8$ for $p=3$, $18$ for $p=5$, $16$ for $p=7$ and $24$ for $p=11$.
+\end{theorem}
+
+\begin{proof}
+Bad cosets at these degrees: Theorem~\ref{thm:refl} at $p=3$ ($r=2$, $n=8$), Remark~\ref{rem:small} at
+$p=5,7,11$. Below them there is no bad coset at $n<p$ (Corollary~\ref{cor:small}(a)), and from $p$ on we use
+exhaustive enumeration of cosets, reduced as follows; Table~\ref{tab:runs} gives the counts.
+For $p=3$: all cosets for $n=5$ and $n=7$, which cover $3\le n\le7$ by Corollary~\ref{cor:small}(b).
+For $p=5$: the runs at $n=9$ and $n=14$ cover $5\le n\le14$ by Corollary~\ref{cor:small}(b); $n=15$ in full;
+$n=16$ by the case $g(q)=(1,0)$ and Lemma~\ref{lem:one}; $n=17$ by the three cases of
+Proposition~\ref{prop:two}.
+For $p=7$: the run at $n=13$ covers $7\le n\le13$; $n=14$ in full; $n=15$ by the case $g(q)=(1,0)$ and
+Lemma~\ref{lem:one}.
+For $p=11$: $11\le n\le21$ by Lemma~\ref{lem:range} and Proposition~\ref{prop:p1113}, and $n=22,23$ by
+Proposition~\ref{prop:p11}, both below.
+The test applied to each coset is whether every member has a cycle whose length is divisible by $p$.
+\end{proof}
+
+This proves Theorem~B. Every degree used in the proof was enumerated by two programs written
+independently; at $p=11$ the two programs rest on the same reduction, proved by hand in
+Proposition~\ref{prop:p11}. Where both enumerated the same set of cosets their counts agree; where one enumerated
+classes up to symmetry or a reduced case and the other all cosets ($p=5$, $n=16$; $p=7$, $n=13$ and
+$15$), only the result, no bad coset, can be compared, and it agrees. The programs, commands, logs and
+running times are in the computation package described in Appendix~\ref{sec:history}.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{cclc}
+\toprule
+$p$ & $n$ & cosets enumerated & bad\\
+\midrule
+3 & 5, 7 & 40; 560 (all) & 0\\
+3 & 8 & 4,480 (all) & 24\\
+5 & 9 & 72,576 (all) & 0\\
+5 & 14 & 3,487,131,648 (all) & 0\\
+5 & 15 & 10,461,394,944 (all) & 0\\
+5 & 16 & 10,461,394,944 (case $g(q)=(1,0)$) & 0\\
+5 & 17 & $3\times10{,}461{,}394{,}944$ (three cases) & 0\\
+7 & 13 & 889,574,400 (all) & 0\\
+7 & 14 & 1,779,148,800 (all) & 0\\
+7 & 15 & 1,779,148,800 (case $g(q)=(1,0)$) & 0\\
+11 & 22 & 273,611,520 representatives (reduced, Proposition~\ref{prop:p11}) & 0\\
+11 & 23 & 14,840,340,480 representatives (reduced, Proposition~\ref{prop:p11}) & 0\\
+\bottomrule
+\end{tabular}
+\caption{Exhaustive coset enumerations behind Theorem~\ref{thm:least}. At $p=11$ the counts are of tested coset representatives, one per placement; two of them may lie in one coset.}\label{tab:runs}
+\end{table}
+
+\begin{proposition}[Computer]\label{prop:p1113}
+For $p=11$ and $p=13$ the answer to Question~\ref{conj:main} is yes: no pair $(\varphi,w)$ with
+$\sum w<2p$ is bad.
+\end{proposition}
+
+The search runs over the pairs $(\varphi,e)$ of Lemma~\ref{lem:range} with $\sum e\le p-1$. Replacing
+$\varphi$ by $\varphi+t$ only renames the $\sigma_s$, so $\varphi(0)=0$ may be assumed; a relabelling
+$y\mapsto uy+t$, $u\ne0$, followed by the translation that restores $\varphi(0)=0$, maps bad pairs to bad
+pairs, so one $\varphi$ from each class suffices, weighted by the size of its class. There are $33{,}398$
+classes at $p=11$, of total size $10!$, and $3{,}074{,}768$ at $p=13$, of total size $12!$; the numbers of
+classes at $p=11$ and at $p=13$ equal the counts by Burnside's lemma. Inversion also
+preserves the counts below: send $(\varphi,e)$ to $(\varphi^{-1},e\circ\varphi^{-1})$; the cycles of
+$y\mapsto\varphi^{-1}(y)-s$ are the sets $C-s$ for the cycles $C$ of $\sigma_s$, and $\varphi^{-1}(C-s)=C$, so
+corresponding cycles have the same weight;
+adding it gives $17{,}026=(33{,}398+654)/2$ classes at $p=11$, $654$ of the $33{,}398$ classes being mapped to
+themselves by inversion. Some of the programs below use this coarser reduction.
+
+Let $T$ be the number of $s$ for which $\sigma_s$ has a cycle of weight $p$; a pair is bad when $T=p$.
+Two programs written independently find no bad pair at $p=11$ and at $p=13$. At $p=11$ two programs
+agree on the whole distribution of $T$ over all pairs with $\varphi(0)=0$; one of them uses the
+$17{,}026$ class representatives listed by the other, after checking that their classes are disjoint and
+have total size $10!$. Without shared input, the counts $1{,}519$ for $T=10$ and $0$ for $T=11$ were
+confirmed by a run over all $10!$ maps. At $p=13$ the two programs agree on the number of pairs with $\varphi(0)=0$ and
+$T=12$ ($11{,}480$) and with $T=13$ ($0$), and on the number $111{,}164$ of pairs with $T\ge11$, of which
+$99{,}684$ have $T=11$. The second program reduces by a different group and enumerates
+$239{,}523{,}846$ classes of all $13!$ permutations of $\Z_{13}$ under a group of order $26$, again the number given by Burnside's lemma. The programs and logs are in the
+computation package described in Appendix~\ref{sec:history}.
+
+At $p=11$ there is a bad coset at $n=24$ (Remark~\ref{rem:small}), so by
+Corollary~\ref{cor:small}(a), Lemma~\ref{lem:range} and Proposition~\ref{prop:p1113} the least degree is
+$22$, $23$ or $24$. The next proposition rules out $22$ and $23$.
+
+\begin{proposition}[Reduction proved by hand; computer, two programs]\label{prop:p11}
+For $p=11$ there is no bad coset at $n=22$ or $n=23$.
+\end{proposition}
+
+\begin{proof}[Reduction]
+Here $P=\langle a_1,a_2\rangle\cong C_{11}^2$, where $a_j$ is $x\mapsto x+1$ on the block $B_j$; at $n=23$
+the extra point $q$ is fixed by $P$. Since $n\le23$, a cycle of length divisible by $11$ has length $11$
+or $22$. Let $gP$ be a coset and write its members as $g\,a_1^s a_2^t$.
+
+(i) \emph{At $n=23$ we may assume $g(q)\in B_1$.} If $g(q)=q$, every member fixes $q$ and the coset
+restricts to one at $n=22$ with the same orders. Otherwise $g(q)$ is a block point, and exchanging the
+blocks, which normalises $P$ and fixes $q$, moves it into $B_1$ (Lemma~\ref{lem:inv}(c)). From now on $g$
+is the representative after this exchange.
+
+(ii) \emph{If $g(B_2)=B_2$, the coset is not bad.} Then $g$ also maps the complement $C$ of $B_2$ ($B_1$,
+or $B_1\cup\{q\}$) onto itself, and $g\,a_1^sa_2^t$ is the product of $g|_C\,a_1^s$ and $g|_{B_2}\,a_2^t$,
+which have disjoint supports. These run over cosets at degrees $11$ or $12$ and $11$, which are not bad
+by Theorem~\ref{thm:r3}; choosing $s$ and $t$ separately gives a member without a cycle of length
+divisible by $11$. So assume $g(B_2)\ne B_2$. Then no member has a cycle inside $B_2$ of length $11$.
+
+(iii) \emph{Return map.} Fix $t$. For $y\in B_1$ let $\varphi_t(y)$ be the first point of $B_1$ on the path
+of $y$ under $g\,a_2^t$, and $w_t(y)\ge1$ the number of steps to reach it. Since $a_1^s$ acts only on
+$B_1$, the first-return argument of the proofs of Lemma~\ref{lem:chain} and Lemma~\ref{lem:range} shows that the cycles of $g\,a_1^sa_2^t$ meeting $B_1$
+correspond to the cycles of $y\mapsto\varphi_t(y)+s$, with lengths the weights $w_t$ of those cycles. By
+(i) and (ii) the other cycles lie in $B_2$ and have length below $11$.
+
+(iv) \emph{The case $t=0$.} If $gP$ is bad, then for every $s$ some cycle of $y\mapsto\varphi_0(y)+s$ has
+weight $11$ or $22$. Let $S=\sum_y w_0(y)\le n$. If $S<22$, a weight divisible by $11$ must be $11$, and
+$(\varphi_0,w_0)$ would be a bad pair, which Proposition~\ref{prop:p1113} excludes. So $S=22$ at $n=22$,
+every point of $B_2$ lying on a return path; and $S\in\{22,23\}$ at $n=23$, where $S=22$ leaves exactly
+one point $b_0$ of $B_2$ off the paths, with $g(b_0)=b_0$.
+
+(v) \emph{Symmetries.} Replacing $g$ by $g\,a_1^c$ (the same coset) and conjugating by an affine map
+$y\mapsto uy+c'$ of $B_1$, which normalises $P$, we may take $\varphi_0(0)=0$ and one $\varphi_0$ from
+each class under affine relabelling, keeping every weight function. Conjugation by an affine map of
+$B_2$ normalises $P$, does not change $(\varphi_0,w_0)$, and acts sharply $2$-transitively on $B_2$;
+so two chosen points of $B_2$ on the paths may be labelled $0$ and $1$, or $b_0=0$ when $S=22$ at
+$n=23$.
+
+A coset at $n=22$ or $23$ that is bad is therefore given by a pair $(\varphi_0,w_0)$ as in (iv), up to
+(v), together with a placement of the points of $B_2$ (and $q$, as the last point before $B_1$ on some
+path, by (i)) on the return paths, and all $121$ members of that coset have a cycle of length divisible
+by $11$.
+\end{proof}
+
+\emph{Computation.} The first stage runs over the $33{,}398$ classes of $\varphi_0$ (of total size $10!$)
+and all weights with $11\le S\le23$, and keeps the pairs in which every $\varphi_0+s$ has a cycle of
+weight $11$ or $22$. It finds none with $S\le21$, in agreement with Proposition~\ref{prop:p1113}; $754$
+with $S=22$; and $38$ with $S=23$. Over all $10!$ maps, without the class reduction, these are $44{,}990$
+and $3{,}520$ pairs. The second stage builds, for each kept pair, every placement allowed by (i) and
+(v) and tests all $121$ members: $273{,}611{,}520=754\cdot9!$ coset representatives at $n=22$ and
+$14{,}840{,}340{,}480$ at $n=23$, none bad (two representatives may lie in one coset). Two programs written independently from the reduction give the same counts at each
+stage and the same list of $792$ kept pairs; both rest on the reduction above. As controls, the test
+finds all $121$ members of the coset at $n=24$ of Remark~\ref{rem:small} singular, and one of the programs
+reproduces brute force over all $n!$ permutations at $p=3$ ($n=6,7$) and $p=5$ ($n=10,11$). The programs
+and logs are in the computation package described in Appendix~\ref{sec:history}.
+
+\section{Degree \texorpdfstring{$2p+2$}{2p+2}}\label{sec:2p2}
+
+The statements of this section are about chain elements with two blocks at degree $2p+2$, not about
+all cosets at that degree. Such a chain element has $k=2$ blocks and $r=2$ extra points, so either $e=2$
+at one point or $e=1$ at two points $u\ne v$, the \emph{marks}.
+
+\begin{lemma}[One point]\label{lem:onept}
+Let $p$ be an odd prime, $n=2p+2$, and let $g=g(\varphi,e)$ have $k=2$ and $e=2$ at a single point $u$.
+Then $gP$ is not bad.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:chain} the member with shift $s$ has a cycle of length $2|Z|+e(Z)$ for each cycle $Z$ of
+$\sigma_s$. Take the $s$ for which $\sigma_s$ fixes $u$ (fact (A) of Section~\ref{sec:below}). The cycle
+$\{u\}$ gives length $4$, and every other cycle $Z$ gives $2|Z|$ with $1\le|Z|\le p-1$. No odd prime divides $4$, and
+$p$ does not divide $2|Z|$ when $1\le|Z|\le p-1$. So this member is $p$-regular.
+\end{proof}
+
+\begin{lemma}[Criterion]\label{lem:crit2p2}
+Let $n=2p+2$ and let $g=g(\varphi,e)$ have $k=2$ and $e=1$ at the marks $u\ne v$. Then $gP$ is bad if and
+only if every $\sigma_s$ has a cycle of $(p-1)/2$ points containing exactly one mark, or a cycle of $p-1$
+points containing both.
+\end{lemma}
+
+\begin{proof}
+A cycle $Z$ of $\sigma_s$ with $j$ marks gives length $2|Z|+j\le2p+2<3p$, so it is divisible by $p$ only if
+it equals $p$ or $2p$. For $j=0$ this needs $|Z|=p$, impossible as $Z$ would contain the marks; for $j=1$
+the length is odd, so it must be $p$, that is $|Z|=(p-1)/2$; for $j=2$ it is even, so it must be $2p$, that is
+$|Z|=p-1$. Apply Lemma~\ref{lem:chain}.
+\end{proof}
+
+A \emph{solution} at $p$ is a pair $(\varphi,\{u,v\})$ with $\varphi(0)=0$ satisfying
+Lemma~\ref{lem:crit2p2}.
+
+\begin{proposition}[Affine return maps at degree $2p+2$]\label{prop:2p2}
+Let $p\ge5$, $\varphi(y)=cy+b$ with $c\ne0$, and $u\ne v$ in $\Z_p$. The chain element with two blocks,
+$e(u)=e(v)=1$ and $e=0$ elsewhere, at $n=2p+2$, is not bad.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:chain} the member with shift $s$ has the cycle lengths $2|Z|+|Z\cap\{u,v\}|$, $Z$ a
+cycle of $\sigma_s$. We name an $s$ for which none of them is divisible by $p$. If $c=1$, take $s=-b$: then
+$\sigma_s$ is the identity and the lengths are $2$ and $3$. If $c\ne1$, of order $d\ge2$, $H=\langle
+c\rangle$: as in Step 1 of Theorem~\ref{thm:affine}, $\sigma_s$ has the fixed point $z=(b+s)/(1-c)$, the
+other cycles are the circles $z+xH$ of $d$ points each, and $z$ runs through $\Z_p$ with $s$. The fixed
+point gives length $2$ or $3$, a circle with $j\le2$ marks gives $2d+j$. As $p\ge5$, the lengths $2$ and $3$
+are not divisible by $p$. If $d\le(p-1)/3$, then $2d+2<p$ and every $s$ will do. If $d=p-1$, take $z=u$:
+the lengths are $3$ and $2(p-1)+1=2p-1$. If $d=(p-1)/2$, then $d\ge2$ and there is $\eta\in H$ with
+$\eta\ne1$. Take $z=(u-\eta v)/(1-\eta)$. Then $u-z=\eta(v-z)\ne0$, so the marks lie on one circle and the
+lengths are $2$, $2d+2=p+1$ and $2d=p-1$.
+\end{proof}
+
+For $p=3$ the statement is false: $\varphi(y)=-y$ with any two marks is the case $r=2$ of
+Theorem~\ref{thm:refl}.
+
+\begin{proposition}[One exchange]\label{prop:exch}
+Let $p\ge5$, $h=(p-1)/2$, and $\chi$ the Legendre symbol modulo $p$, with $\chi(0)=0$. Let $A(y)=cy+b$
+with $c\ne0$, let $x_1\ne x_2$ in $\Z_p$, and let $\varphi$ be $A$ with the values at $x_1$ and $x_2$
+exchanged: $\varphi(x_1)=A(x_2)$, $\varphi(x_2)=A(x_1)$, and $\varphi(y)=A(y)$ otherwise. Let $u\ne v$ be
+the marks, and put $f(z)=\chi\bigl((x_1-z)(x_2-z)\bigr)$.
+\begin{enumerate}
+\item[(a)] The chain element is bad if and only if $c$ has order $h$ and the following hold.
+\begin{enumerate}
+\item[(C1)] Exactly one $m\in\{u,v\}$ has $\chi(m-x_1)=-\chi(x_2-x_1)$, and exactly one $m\in\{u,v\}$ has
+$\chi(m-x_2)=-\chi(x_1-x_2)$.
+\item[(C2)] $f(u)\ne-1$ and $f(v)\ne-1$.
+\item[(C3)] For every $z$ with $f(z)=1$, exactly one $m\in\{u,v\}$ has $\chi(m-z)=-\chi(x_1-z)$.
+\end{enumerate}
+These conditions do not involve $b$, nor $c$ beyond its order, and they are invariant under a map
+$y\mapsto ay+t$, $a\ne0$, applied to $x_1,x_2,u,v$.
+\item[(b)] Such $x_1,x_2,u,v$ exist if and only if $p=7$ or $p=11$. For $(x_1,x_2)=(0,1)$ the marks are
+$\{2,6\}$ at $p=7$ and $\{4,8\}$ at $p=11$, and there is no other pair of marks.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Let $\tau$ be the transposition $(x_1\,x_2)$, so $\varphi=A\circ\tau$ and $\sigma_s=A_s\circ\tau$ with
+$A_s=A+s$. Call a cycle of $\sigma_s$ \emph{good} if it has $h$ points and exactly one mark, or $p-1$
+points and both marks. By Lemma~\ref{lem:crit2p2} the chain element is bad if and only if every
+$\sigma_s$ has a good cycle. We use the rule $(\ast)$: for a permutation $\rho$, the cycles of $\rho\circ\tau$
+are those of $\rho$, except that a cycle of $\rho$ through both $x_1$ and $x_2$ is cut into two cycles, and
+the two cycles of $\rho$ through $x_1$ and through $x_2$, if different, are joined into one.
+
+\emph{The case $c=1$.} For $s=-b$ we have $\sigma_s=\tau$, with cycles of $2$ points and of $1$ point. For
+$p\ge7$ none is good, as $h\ge3$. For $p=5$ the $2$-cycle is good only if exactly one of $x_1,x_2$ is a
+mark. But for $b+s=x_2-x_1$ the map $\sigma_s(y)=\tau(y)+b+s$ fixes $x_2$ and moves the other four points
+in one cycle ($x_1\mapsto x_1+2\delta\mapsto x_1+3\delta\mapsto x_1+4\delta\mapsto x_1$ with
+$\delta=x_2-x_1$), which is good only if $x_2$ is not a mark; and $b+s=x_1-x_2$ shows in the same way that
+$x_1$ is not a mark. Not bad.
+
+\emph{The case $c\ne1$, of order $d$, $H=\langle c\rangle$.} As in Proposition~\ref{prop:2p2}, $A_s$ has the
+fixed point $z=(b+s)/(1-c)$, its other cycles are the circles $z+xH$ of $d$ points each, and $z$ runs
+through $\Z_p$ with $s$. As $d$ divides $p-1$, either $d=p-1$, or $d=h$, or $d\le(p-1)/3$.
+
+$d=p-1$: take $z=x_1$. Then $A_s$ has the cycles $\{x_1\}$ and $\Z_p\setminus\{x_1\}$, and by $(\ast)$
+$\sigma_s$ is one cycle of $p$ points, which is not good. Not bad.
+
+$2\le d\le(p-1)/3$: take $\eta\in H$, $\eta\ne1$, and $z=(x_1-\eta x_2)/(1-\eta)$. Then
+$x_1-z=\eta(x_2-z)\ne0$, so $x_1$ and $x_2$ lie on one circle, and by $(\ast)$ every cycle of $\sigma_s$
+has at most $d<h$ points. Not bad.
+
+$d=h$: now $H$ is the set of non-zero squares, and the two circles around $z$ are $\{y:\chi(y-z)=1\}$ and
+$\{y:\chi(y-z)=-1\}$, of $h$ points each. The cycle $\{z\}$ is never good, as $h\ge2$. (i) $z=x_1$. By
+$(\ast)$, $\{x_1\}$ and the circle through $x_2$ are joined into a cycle of $h+1$ points, which is not good
+because $h<h+1<2h$. The other circle, $\{y:\chi(y-x_1)=-\chi(x_2-x_1)\}$, remains. So $\sigma_s$ has a good
+cycle if and only if this circle holds exactly one mark. The same holds for $z=x_2$ with $x_1,x_2$
+exchanged. This is (C1). (ii) $z\ne x_1,x_2$ and $f(z)=-1$. Then $x_1$ and $x_2$ lie on different circles,
+which are joined into the cycle $\Z_p\setminus\{z\}$ of $p-1$ points. It is good if and only if $z$ is not a
+mark. This is (C2). (iii) $z\ne x_1,x_2$ and $f(z)=1$. Then $x_1$ and $x_2$ lie on one circle, which is cut
+into two cycles of fewer than $h$ points. The other circle, $\{y:\chi(y-z)=-\chi(x_1-z)\}$, remains. So
+$\sigma_s$ has a good cycle if and only if this circle holds exactly one mark. This is (C3). This proves
+(a). The invariance holds because $\chi(am-az)=\chi(a)\chi(m-z)$ and $\chi(a)^2=1$.
+
+\emph{Proof of \textup{(b)}.} Let $x_1,x_2,u,v$ satisfy (C3). Put $T=\{x_1,x_2,u,v\}$,
+$g_1(z)=(z-x_1)(z-x_2)$, $g_2(z)=(z-u)(z-v)$, $F=\chi\circ g_1=f$ and $G=\chi\circ g_2$. If $z\notin T$ and
+$F(z)=1$, then by (C3) one of $\chi(u-z),\chi(v-z)$ equals $-\chi(x_1-z)$ and the other, being non-zero,
+equals $\chi(x_1-z)$, so $G(z)=-1$. Hence no $z\notin T$ has $F(z)=G(z)=1$, that is,
+\begin{align*}
+0=\sum_{z\notin T}\bigl(1+F(z)\bigr)\bigl(1+G(z)\bigr)
+&=p+\sum_zF(z)+\sum_zG(z)+S-\sum_{z\in T}\bigl(1+F(z)\bigr)\bigl(1+G(z)\bigr),\\
+S&=\sum_{z\in\Z_p}\chi\bigl(g_1(z)g_2(z)\bigr).
+\end{align*}
+For $a\ne a'$ and $z\ne a'$ we have $(z-a)(z-a')=(z-a')^2\bigl(1+\tfrac{a'-a}{z-a'}\bigr)$, and
+$w=1+\tfrac{a'-a}{z-a'}$ runs over all $w\ne1$; so $\sum_z\chi\bigl((z-a)(z-a')\bigr)=\sum_{w\ne1}\chi(w)=-1$, so $\sum_zF(z)=\sum_zG(z)=-1$. For $z\in T$ one of
+$F(z),G(z)$ is $0$, so the term is at most $2$. Therefore
+\begin{equation}\label{eq:weil}
+0\ge p-2+S-2|T|.
+\end{equation}
+If $|T|=4$, the polynomial $g_1g_2$ is monic with four simple roots, so it is not a square, and Weil's
+bound, in the form stated as \cite[Theorem~A.1]{EFM} ($|S|\le(e-1)\sqrt p$ for a monic polynomial with $e$
+distinct roots that is not a square), gives $|S|\le3\sqrt p$. Then \eqref{eq:weil} reads $p-3\sqrt p-10\le0$, so
+$\sqrt p\le5$ and $p\le23$. If $|T|=3$, say $g_1=(z-w)(z-a)$ and $g_2=(z-w)(z-a')$ with $a\ne a'$, then
+$\chi(g_1g_2)(z)=\chi\bigl((z-a)(z-a')\bigr)$ for $z\ne w$, so $S=-1-\chi\bigl((w-a)(w-a')\bigr)\ge-2$, and
+\eqref{eq:weil} gives $p\le10$. If $|T|=2$, then $g_1=g_2$, $S=p-2$, and \eqref{eq:weil} gives $2p\le8$,
+which is impossible. So there is no solution for $p\ge29$. For $5\le p\le23$ one may take
+$(x_1,x_2)=(0,1)$ by the invariance, and (C1) to (C3), tested by machine for every pair $u<v$, hold only
+for $p=7$ with $\{u,v\}=\{2,6\}$ and for $p=11$ with $\{u,v\}=\{4,8\}$.
+\end{proof}
+
+\begin{remark}[Solutions found by search]\label{rem:2p2data}
+(a) With $\varphi(0)=0$, Proposition~\ref{prop:exch}(b) gives $21$ solutions for each of the two $c$ of
+order $3$ at $p=7$, $42$ in all, and $55$ for each of the four $c$ of order $5$ at $p=11$, $220$ in all.
+At $p=7$ these $42$ are all the solutions, by exhaustive enumeration of the $6!$ maps.
+(b) There are $3$ solutions at $p=3$ ($\varphi=\mathrm{id}$ fails at every $s\ne0$, and $\varphi(y)=-y$ is
+Theorem~\ref{thm:refl}) and none at $p=5$ (Theorem~\ref{thm:least}). Exhaustive enumeration of the
+$(p-1)!$ maps with $\varphi(0)=0$ and all pairs of marks finds $220$ and $0$ solutions at $p=11$ and $13$; so at $p=11$ all solutions are those of Proposition~\ref{prop:exch},
+and at $p=13$ there are none. So bad chain
+cosets with two blocks at degree $2p+2$ exist for $p=3,7,11$ and not for $p=5,13$. At $p=13$ bad cosets at
+$n=26,27,28$ that are not chain elements are not excluded. No rule in $p$ is proved.
+\end{remark}
+
+\section{Sizes of \texorpdfstring{$p$}{p}-singular families}\label{sec:sizes}
+The statements of this section are about all $p$-singular families, except where a restriction is
+stated (Proposition~\ref{prop:M38}).
+
+By Proposition~\ref{prop:max} and Theorem~\ref{thm:least}, a Sylow $p$-subgroup of $S_n$ is an
+inclusion-maximal $p$-singular family for $p=5$ and all $n\le17$, but not at $n=18$. Maximum families
+can be larger than the Sylow subgroup long before that. The maps $x\mapsto axb$ ($a,b\in S_n$) preserve
+$p$-singularity, since $(axb)^{-1}(ayb)=b^{-1}(x^{-1}y)b$; so a maximum family may be taken to
+contain the identity, and its other members then form a clique in the graph on the $p$-singular
+elements of $S_n$ in which $x\sim y$ when $x^{-1}y$ is $p$-singular.
+
+In the language of permutation codes, a $p$-singular family is an $(n,D)$-permutation code in the
+sense of Bogaerts and Dukes \cite{BD}, with $D$ the set of conjugacy classes of elements of order
+divisible by $p$. They use the quotients $xy^{-1}$; no inversion of the family is needed, since $xy^{-1}$
+is conjugate to $(x^{-1}y)^{-1}$ and so has the same cycle type as $x^{-1}y$. In particular a $p$-singular
+family is a permutation code of minimum Hamming distance at least $p$. This is a strict relaxation of the
+class restriction: a code of minimum distance $5$ in degree $6$ can contain quotients of type $(3,2,1)$,
+which are not $5$-singular. The upper bounds
+below are of the Oddtown kind: a matrix indexed by the family is diagonal with non-zero diagonal, yet is
+a sum of few matrices of rank one.
+
+\begin{proposition}[Rank bound]\label{prop:binom}
+For every prime $p$ and $n\ge2$, $M_p(n)\le\binom{2n-2}{n-1}$.
+\end{proposition}
+
+\begin{proposition}[Rank bound in characteristic $q$]\label{prop:binomq}
+If a prime $q\ne p$ divides $n$, then $M_p(n)\le\binom{2n-4}{n-2}$.
+\end{proposition}
+
+Both follow from the next lemma.
+
+\begin{lemma}[Rank lemma]\label{lem:rank}
+Let $\mathbb F$ be a field containing an element $\zeta$ of multiplicative order $p$. Suppose $\mathbb F^n$,
+with $S_n$ permuting coordinates, has an $S_n$-invariant flag in which one factor $W$ has dimension $d$
+and every other factor is trivial. Then every $p$-singular family $F\subseteq S_n$ has $|F|\le\binom{2d}{d}$.
+\end{lemma}
+
+\begin{proof}
+Let $\pi(\sigma)$ be the matrix of $\sigma\in S_n$ acting on $\mathbb F^n$ by permuting coordinates. A cycle of length $\ell$
+contributes the factor $1-\zeta^\ell$ to $\det(I-\zeta\pi(\sigma))$, so
+\[
+\det\bigl(I-\zeta\pi(\sigma)\bigr)=\prod_{\text{cycles of }\sigma}\bigl(1-\zeta^{\ell}\bigr),
+\]
+which vanishes exactly when some cycle length is divisible by $p$, that is, when $\sigma$ is $p$-singular.
+
+Let $\rho(\sigma)$ be the action of $\sigma$ on $W$. Since the
+characteristic polynomial is multiplicative along an invariant flag, $\det(I-\zeta\pi(\sigma))=(1-\zeta)^{n-d}\det(I-\zeta\rho(\sigma))$, and $1-\zeta\ne0$, so
+$\det(I-\zeta\rho(\sigma))=0$ exactly when $\sigma$ is $p$-singular, and $\det(I-\zeta\rho(1))=(1-\zeta)^d\ne0$.
+
+Let $F$ be a $p$-singular family and $K(a,b)=\det\bigl(I-\zeta\rho(a^{-1}b)\bigr)$ for $a,b\in F$. Then $K$ is a
+diagonal matrix with non-zero diagonal, of rank $|F|$. On the other hand
+\[
+\det(I-\zeta X)=\sum_{j=0}^{d}(-\zeta)^j\operatorname{tr}\Lambda^jX,\qquad
+\operatorname{tr}\Lambda^j\bigl(\rho(a)^{-1}\rho(b)\bigr)=\sum_{I,J}\bigl[\Lambda^j\rho(a)^{-1}\bigr]_{IJ}\bigl[\Lambda^j\rho(b)\bigr]_{JI},
+\]
+where $I,J$ run over the $j$-subsets of a basis of $W$. Each term is a function of $a$ times a function of
+$b$, a matrix of rank at most one, and there are $\binom dj^2$ terms. Hence
+$|F|=\operatorname{rank}K\le\sum_j\binom dj^2=\binom{2d}{d}$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:binom}]
+Take $\mathbb F=\mathbb C$, $\zeta=e^{2\pi i/p}$ and $W$ the subspace of vectors with coordinate sum $0$,
+$d=n-1$; the quotient $\mathbb F^n/W$ is trivial. Apply Lemma~\ref{lem:rank}.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:binomq}]
+If $n=2$, then $q=2$, $p$ is odd and $S_2$ has no $p$-singular element, so $M_p(2)=1=\binom00$. Let
+$n\ge3$. Take $\mathbb F$ an algebraic closure of $\mathbb F_q$, which contains an element of order $p$ since
+$q\ne p$. As $q\mid n$, the all-ones vector $\mathbf 1$ has coordinate sum $n=0$, so the flag
+$0<\langle\mathbf 1\rangle<V_0<\mathbb F^n$, with $V_0$ the sum-zero subspace, is invariant with trivial
+factors $\langle\mathbf 1\rangle$ and $\mathbb F^n/V_0$; take $W=V_0/\langle\mathbf 1\rangle$, $d=n-2$, and
+apply Lemma~\ref{lem:rank}.
+\end{proof}
+
+At $n=6$ the bounds are $252$ and $70$, against the true values $11$ for $p=3$ and $9$ for $p=5$ below.
+For $p=3$, Proposition~\ref{prop:binomq} applies at every $n\ge4$ except the powers of $3$; at $n=9$ only
+Proposition~\ref{prop:binom} applies.
+
+\begin{remark}[Earlier and elementary bounds]\label{rem:earlier}
+Rank arguments of this kind go back to the Oddtown theorem \cite{Be}, the linear algebra method
+\cite{BF} and Haemers' rank bound \cite{Ha}. Lindzey \cite[Theorem~15]{L} bounds $p$-singular families in
+$\mathrm{GL}_n(q)$, $q$ a power of $p$, by the same method; it is a precedent for Lemma~\ref{lem:rank},
+not a bound for $S_n$. Three elementary bounds apply to $S_n$.
+\begin{enumerate}
+\item[(a)] \emph{Permutation codes.} For $n\ge p$, two members of a $p$-singular family that agree on the
+points $1,\dots,n-p+1$ differ by a permutation moving fewer than $p$ points, which has no cycle of length
+divisible by $p$; so they are equal. The images of these $n-p+1$ points can be chosen in $n!/(p-1)!$ ways,
+so $M_p(n)\le n!/(p-1)!$. This is the permutation-code bound for
+minimum distance $p$ \cite{FD}.
+\item[(b)] \emph{Hamming balls.} For $p=5$ the balls of radius $2$ around the members are disjoint and have
+$1+\binom n2$ elements, so $M_5(n)\le n!/(1+\binom n2)$, smaller than $n!/24$ from $n=8$ on.
+\item[(c)] \emph{Subgroups of order prime to $p$.} If $H\le S_n$ and $p\nmid|H|$, a $p$-singular family meets
+each left coset $xH$ in at most one member, since two members in it differ by an element of $H$. So
+$M_p(n)\le n!/|H|$. For $p=3$ and a Sylow $2$-subgroup $H$ of $S_{12}$, of order $2^{10}$, this gives
+$M_3(12)\le467{,}775$; at $n=3,4$ it gives $M_3(n)\le3$. For $p=3$ and $n=3,\dots,12$ take $H$ to be $S_2$,
+the dihedral group of order $8$, $5{:}4$ (twice), $5{:}4\times S_2$, a Sylow $2$-subgroup of $S_8$, $5{:}4\times D$
+with $D$ dihedral of order $8$, $(5{:}4)\wr S_2$ (twice, with a fixed point at $n=11$) and
+$(5{:}4)\wr S_2\times S_2$, of orders $2,8,20,20,40,128,160,800,800,1600$. Then (c) is smaller than
+Proposition~\ref{prop:binom} at every $n$, and smaller than Proposition~\ref{prop:binomq} where it applies,
+except at $n=11$ and $12$ ($48{,}620<49{,}896$ and $184{,}756<299{,}376$).
+\end{enumerate}
+Bogaerts and Dukes \cite{BD} give linear and semidefinite programming bounds for codes whose distances
+lie in a prescribed set, as those of a $p$-singular family do, and Bogaerts \cite{Bo} bounds codes of
+distance $5$; Table~\ref{tab:values} quotes them. All are larger than the values and bounds of this section.
+\end{remark}
+
+\begin{lemma}[One point fewer]\label{lem:index}
+For every prime $p$ and $n\ge2$, $M_p(n)\le n\,M_p(n-1)$.
+\end{lemma}
+
+\begin{proof}
+Let $F$ be a $p$-singular family in $S_n$. Some point $i$ is the image of the point $n$ under at least
+$|F|/n$ members; let $F_i$ be the set of these members and $x\in F_i$. The family $x^{-1}F_i$ is
+$p$-singular, since $(x^{-1}a)^{-1}(x^{-1}b)=a^{-1}b$, and every member fixes $n$. Restricted to the other
+$n-1$ points its members keep all cycles except the fixed point $n$, so it is a $p$-singular family in
+$S_{n-1}$ of size $|F_i|$. Hence $|F|\le n|F_i|\le n\,M_p(n-1)$.
+\end{proof}
+
+This is the argument of Deza and Frankl for permutation codes \cite{FD}, as stated in \cite[Theorem~1]{Bo};
+we apply it, we do not claim it.
+
+\begin{proposition}[Computer]\label{prop:M3}
+$M_3(n)=3,3,5,11,18$ for $n=3,\dots,7$.
+\end{proposition}
+
+Each value is an exact maximum-clique computation in the graph above, done by two programs written
+independently. By translation a maximum family may be taken to contain the identity, so at $n=7$ the
+search runs over the $2{,}240$ elements of $S_7$ of order divisible by $3$, and it is
+complete, so it gives the upper bound $M_3(7)\le18$ for all families, not only for families of a
+special form. The character bound of the linear programme following Proposition~\ref{prop:LP} gives only $M_3(7)\le72$ (with
+$h=\chi^{(7)}+\chi^{(4,2,1)}+\chi^{(3,2,1,1)}+\chi^{(1^7)}$). A family of
+size $18$ in $S_7$, in image notation $\sigma(0)\cdots\sigma(6)$: the identity and
+\begin{center}\small
+6531024, 6523014, 6521304, 5421306, 4621305, 6351240, 5413206, 1320456, 6120453,\\
+3051246, 0651243, 4613205, 4623015, 5410326, 6043521, 1643520, 0143526.
+\end{center}
+
+At $n=5$ the upper bound $M_3(5)\le5$ also has a short proof by hand. A $3$-singular family of six members
+in $S_5$ would contain three members of the same parity; translate one of them to the identity. The
+other two are then even with order divisible by $3$, so they are $3$-cycles, and so is their quotient.
+Two $3$-cycles with the same support are equal or inverse. Two with different supports share one or two
+points; one shared point makes the quotient a $5$-cycle, and two shared points make it a $3$-cycle only
+when both cycles traverse the shared points in the same direction, and a double transposition otherwise.
+Up to relabelling the triple is $\{1,(0\,1\,2),(0\,2\,1)\}$ or $\{1,(0\,1\,2),(0\,1\,3)\}$. Testing the
+$20$ elements of type $(3,1,1)$ and the $20$ of type $(3,2)$ against the two cycles, the first triple has
+no compatible addition, and the second has exactly $14230$, $20143$, $30412$, $40321$ (image notation).
+The last three agree pairwise in exactly one point, and a permutation of $S_5$ with exactly one fixed
+point has type $(4,1)$ or $(2,2,1)$, so its order is not divisible by $3$. So at most two members can be
+added to the triple, and a family has at most five members.
+In particular the first triple, the Sylow $3$-subgroup generated by $(0\,1\,2)$, admits no addition: on
+five cards it is an inclusion-maximal $3$-singular family, yet a $3$-singular family of five exists. A
+family to which nothing can be added need not be a largest one.
+
+\begin{proposition}[Computer]\label{prop:parity}
+Every $3$-singular family of $18$ members in $S_7$ has exactly $9$ even and $9$ odd members. The same
+computation shows $M_3(7)\le18$ without using Proposition~\ref{prop:M3}.
+\end{proposition}
+
+Suppose a $3$-singular family $F$ in $S_7$ has at least $10$ members of one parity. Translating by one of
+them, $x^{-1}F$ contains the identity and at least $10$ even members. They form a clique $X$ in the graph
+above. The identity is adjacent exactly to the elements of order divisible by $3$, so among the even
+vertices it is universal only for the $560$ even $3$-singular elements of $S_7$, not for all of $A_7$;
+equivalently, the nine members other than the identity form a clique on those $560$ elements. There are $72{,}520$ cliques of $10$ even members containing the identity, and
+for each of them the remaining members lie in the common neighbourhood of $X$ in $S_7$, whose largest
+clique has $5$, $6$ or $7$ members ($2{,}800$, $65{,}100$ and $4{,}620$ cases). So such a family has at most
+$17$ members. A family of $18$ therefore has at most $9$ of each parity, and a family of $19$ cannot exist.
+The largest $3$-singular family inside $A_7$ has $12$ members, so the balance is not forced by the size of
+$A_7$ alone.
+
+\begin{proposition}[Degree $8$, $p=3$]\label{prop:M38}
+$M_3(8)\ge24$. Let $P=\langle(0\,1\,2),(3\,4\,5)\rangle$, a Sylow $3$-subgroup of $S_8$, and
+$H=\langle(3\,4\,5)\rangle$. The family
+\[
+F=P\cup r_1H\cup r_2H\cup r_3H\cup r_4H\cup r_5H,
+\]
+with $r_i$ given in image notation by $46701235$, $67402153$, $74601235$, $76301245$, $76501234$ and
+$r_iH=\{r_i\circ h:h\in H\}$ ($h$ applied first), is $3$-singular and has $24$ members. Among
+$3$-singular families that contain $P$, the largest have $24$ members; there are exactly $72$ of them,
+one orbit under left and right multiplication by $P$ and conjugation by the normaliser of $P$ (of order
+$144$), and all lie in $A_8$.
+\end{proposition}
+
+This is a computation: $216$ permutations $g$ have $x^{-1}g$ $3$-singular for all $x\in P$, the graph
+on them has $9{,}936$ edges, and its largest cliques have $15$ members, $72$ in number. With the
+convention $h\circ r_i$ in place of $r_i\circ h$ the family is not $3$-singular. Every family that
+contains a coset of a Sylow $3$-subgroup, left or right, is carried to one containing $P$ by a translation
+and a conjugation, so the bound $24$ covers all such families. It is not an upper bound for
+$M_3(8)$: a $3$-singular family in $S_8$ need not contain a coset of a Sylow $3$-subgroup. For example,
+a local search found the family of the $24$ permutations
+$01234567$, $15326704$, $56720413$, $16370542$, $46720153$, $51234607$, $25416307$, $17632450$,
+$47632510$, $47263510$, $57632140$, $05326174$, $01546237$, $75326014$, $31546027$, $57263140$,
+$05416237$, $46370152$, $56370412$, $16720543$, $21546307$, $17263450$, $61234057$, $35416027$
+(image notation), which is $3$-singular, cannot be enlarged, contains no left or right coset of any Sylow
+$3$-subgroup, and has $6$ even and $18$ odd members. Translations, conjugations and inversion preserve
+the absence of a Sylow coset, and $F$ contains $P$, so the family is not equivalent to $F$. It does not improve the bound, and whether
+$M_3(8)>24$ is open. We first prove that the character linear programme has optimum $135$.
+Proposition~\ref{prop:M38up} improves the upper bound to $72$ by search.
+
+\begin{lemma}[Character certificates]\label{lem:cert}
+Let $h=\sum_\chi c_\chi\chi$ be a combination of irreducible characters of $S_n$ with all $c_\chi\ge0$ and
+coefficient $1$ at the trivial character. If $h(C)\le0$ on every conjugacy class $C$ of elements of order
+divisible by $p$, then $M_p(n)\le h(1)$.
+\end{lemma}
+
+\begin{proof}
+Let $F$ be $p$-singular. For an irreducible $\chi$ with unitary representation $\rho$,
+$\sum_{a,b\in F}\chi(a^{-1}b)=\operatorname{tr}(X^*X)\ge0$ with $X=\sum_{b\in F}\rho(b)$, and for the trivial
+character the sum is $|F|^2$. So $\sum_{a,b\in F}h(a^{-1}b)\ge|F|^2$. The terms with $a=b$ give $|F|h(1)$ and
+the others are at most $0$. Hence $|F|\le h(1)$.
+\end{proof}
+
+\begin{proposition}\label{prop:LP}
+$M_3(8)\le135$.
+\end{proposition}
+
+\begin{proof}
+Let
+\[
+h=\chi^{(8)}+\chi^{(5,2,1)}+\chi^{(3,3,1,1)}+\chi^{(2,2,2,2)},\qquad h(1)=1+64+56+14=135.
+\]
+On the nine classes of $S_8$ with a cycle of length divisible by $3$ the three non-trivial characters
+take the values
+\begin{center}\small
+\begin{tabular}{lccccccccc}
+\toprule
+class & $6,2$ & $6,1^2$ & $5,3$ & $4,3,1$ & $3^2,2$ & $3^2,1^2$ & $3,2^2,1$ & $3,2,1^3$ & $3,1^5$\\
+\midrule
+$\chi^{(5,2,1)}$ & $0$ & $0$ & $-1$ & $0$ & $-2$ & $-2$ & $0$ & $-2$ & $4$\\
+$\chi^{(3,3,1,1)}$ & $-1$ & $-1$ & $1$ & $0$ & $-1$ & $-1$ & $0$ & $2$ & $-4$\\
+$\chi^{(2,2,2,2)}$ & $0$ & $0$ & $-1$ & $-1$ & $2$ & $2$ & $-1$ & $-1$ & $-1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In each column the sum is $-1$, so $h$ vanishes on all nine classes, and Lemma~\ref{lem:cert} gives
+$M_3(8)\le135$.
+\end{proof}
+
+The value $135$ is the exact optimum of the Delsarte linear programme in the conjugacy class scheme of
+$S_8$ (maximise $1+\sum_C a_C$ over vectors $a\ge0$ indexed by the classes $C$ of $S_8$ that contain a
+$3$-singular element, subject to $\chi(1)+\sum_C a_C\chi(C)\ge0$ for every irreducible $\chi$): the vector with the values $63/2$, $27$, $59/2$, $81/2$, $11/2$ on the classes
+$(6,2)$, $(5,3)$, $(3,3,1,1)$, $(3,2,2,1)$, $(3,1^5)$ and $0$ on the other singular classes is feasible
+and has total $1+134=135$, equal to the bound. So $135$ is the optimum, and this method cannot
+improve the bound. This linear programme is the bound of \cite[Theorems~1 and~4]{Ta}; \cite[Theorem~5]{Ta}
+states it for classes chosen by their number of fixed points, and \cite[Theorem~6]{Bo} for any set of
+classes. With the classes restricted to the $p$-singular ones it gives $18$ and
+$72$ for $p=3$, $n=6,7$, and $10$ and $15$ for $p=5$, $n=6,7$, against $60$, $420$, $15$ and $52$ for the
+distance-set programme \cite[Theorem~5]{Ta} (values in \cite[Example~2 and Table~1]{Ta} and
+\cite[Tables~2 and~4]{BD}): it is the same programme with fewer admissible
+classes. A search does better at $n=8$.
+
+\begin{proposition}[Computer, two programs, one method]\label{prop:M38up}
+$M_3(8)\le72$.
+\end{proposition}
+
+Suppose $|F|\ge73$. At least $10$ members send the point $7$ to the same image; translating by one of
+them, these ten contain the identity and fix $7$. The nine others lie among the $2{,}240$ elements of $S_8$ of
+order divisible by $3$ that fix $7$ and form, with the identity, a clique of size $10$; the remaining
+members, at least $63$ of them, form a clique in the common neighbourhood of these ten among all $17{,}920$
+elements of $S_8$ of order divisible by $3$. The search fixes the least cycle type $c$, in a fixed order of
+types, among the quotients inside the ten, and by a translation and a conjugation in $S_7$ moves one pair
+whose quotient has type $c$ to $\{1,u\}$, for a fixed representative $u$ of $c$. It then runs over all
+ten-sets containing $1$ and $u$ whose quotients have types not below $c$, cutting a branch when the
+common neighbourhood becomes too small, and at each leaf shows that the common neighbourhood contains no
+clique of size $63$: in one program by greedy colouring, with an exact clique search held in reserve and
+never needed, in the other by an exact clique search. Every case closes. Two programs written
+independently implement this reduction and both close every case at $72$. As controls, both reproduce
+$M_3(6)\le11$ and $M_3(7)\le18$ with $n=6,7$ in place of $8$, and with smaller targets find cliques, as
+they must. The two programs share the mathematical reduction, which is why the label says one method.
+A review of an earlier draft stated the same reduction with a program of its own, which we have not seen;
+Appendix~\ref{sec:history} records the order of events.
+
+Figure~\ref{fig:M3} places these values among the other bounds for $3\le n\le12$.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.9\textwidth]{figB-v15.png}
+\caption{What is known about $M_3(n)$ for $3\le n\le12$ (logarithmic scale). Filled circles: exact values
+(Remark~\ref{rem:earlier}(c), Proposition~\ref{prop:M3}). Open circles: the largest families known,
+$24,90,99,135,270$ for $n=8,\dots,12$ (Propositions~\ref{prop:M38}, \ref{prop:big}(b)); bars reach the best
+upper bound known (Propositions~\ref{prop:M38up}, \ref{prop:big}(c)). Triangles: the linear programme
+optimum, not the best bound for $5\le n\le8$. Dotted: Proposition~\ref{prop:binom}. Diamonds:
+Proposition~\ref{prop:binomq} (not at $n=3,9$). Squares: the Sylow order. At $n=3,4$ the exact value, the linear programme and the Sylow order equal $3$.}\label{fig:M3}
+\end{figure}
+
+\begin{theorem}[Computer]\label{thm:M56}
+$M_5(6)=9$. Up to the maps $x\mapsto axb$ $(a,b\in S_6)$ there is exactly one maximum $5$-singular family in
+$S_6$, and $S_6$ has $14{,}400$ maximum families in all. One of them is $F=\{x\,\psi(x)^{-1}:x\in Q\}$,
+where $Q=\langle(1\,2\,3),(0\,4\,5)\rangle\cong\Z_3^2$ and $\psi\colon Q\to\langle(0\,1\,2),(3\,4\,5)\rangle$ is the
+isomorphism with $\psi(1\,2\,3)=(3\,5\,4)$ and $\psi(0\,4\,5)=(0\,1\,2)$. In image notation on
+$\{0,\dots,5\}$ its members are $012345$, $023451$, $031524$, $125304$, $143025$, $235041$, $241350$,
+$315420$, $342501$.
+\end{theorem}
+
+\begin{proof}
+In $S_6$ the elements of order divisible by $5$ are the $144$ five-cycles. A maximum family may be taken
+to contain the identity; its other members are then $5$-cycles, pairwise differing by $5$-cycles, so they
+form a clique in the graph on the $144$ five-cycles with $x\sim y$ when $x^{-1}y$ is a $5$-cycle. This
+graph has $3{,}816$ edges, and complete enumeration finds $180$ cliques of size $8$ and none of size $9$;
+the maximal cliques have sizes $4$, $5$, $6$ and $8$, with $1{,}836$, $4{,}320$, $1{,}680$ and $180$ of them.
+Conjugation of one maximum family by all $720$ elements of $S_6$ gives exactly the $180$. The maps
+$x\mapsto axb^{-1}$ that fix $F$ form a group of order $36$, transitive on $F$, so there are
+$720^2/36=14{,}400$ maximum families. That $F$ has the stated form is a direct check. Lower bound by hand:
+for $x\ne y$ in $Q$, writing $c=x^{-1}y$, the quotient $(x\psi(x)^{-1})^{-1}(y\psi(y)^{-1})$ equals
+$\psi(x)\,c\,\psi(c)^{-1}\psi(x)^{-1}$, which is conjugate to $c\,\psi(c)^{-1}$; so $F$ is $5$-singular once
+the eight products $c\,\psi(c)^{-1}$, $c\ne1$, are $5$-cycles. For example
+$(1\,2\,3)(3\,4\,5)=(1\,2\,3\,4\,5)$.
+\end{proof}
+
+The enumeration was carried out by three programs that share no code; they are in the
+computation package described in Appendix~\ref{sec:history}. The character (Delsarte) bound for $M_5(6)$ is exactly $10$: the Cayley graph
+of $S_6$ with the five-cycles as connection set has eigenvalues $144$, $9$, $0$, $-16$, with
+multiplicities $2$, $256$, $300$, $162$, and $1+144/16=10$; the character $\chi^{(4,2)}$ gives this bound
+as in Proposition~\ref{prop:LP}. A direct count rules out $10$
+(the proof below), while enumeration supplies the classification.
+
+\begin{proof}[Proof of $M_5(6)\le9$ by hand]
+Suppose $F\subseteq S_6$ is $5$-singular with $|F|=10$. For distinct $\sigma,\tau\in F$ the quotient
+$\sigma^{-1}\tau$ has order divisible by $5$, so it is a $5$-cycle. For each of the $15$ two-element
+subsets $e$ of $\{0,\dots,5\}$ let $G_e$ be the graph on $\{0,\dots,5\}$ with edge set
+$\{\sigma(e):\sigma\in F\}$. These ten edges are distinct, since $\sigma(e)=\tau(e)$ would mean that the
+$5$-cycle $\sigma^{-1}\tau$ maps $e$ to itself, and a $5$-cycle maps no two-element set to itself.
+
+Count the triples $(e,\{\sigma,\tau\})$ with $\sigma\ne\tau$ in $F$ such that the edges $\sigma(e)$ and
+$\tau(e)$ share a point. Put $\delta=\sigma^{-1}\tau$, a $5$-cycle with fixed point $f$. Then $\sigma(e)$ and
+$\tau(e)$ share a point exactly when $e$ and $\delta(e)$ do, and this happens for exactly ten sets $e$:
+the five containing $f$, and the five of the form $\{x,\delta(x)\}$ with $x\ne f$. So there are
+$\binom{10}{2}\cdot10=450$ such triples, $30$ per set $e$ on average.
+
+For a graph $G$ on six points let $a(G)$ be the number of unordered pairs of distinct edges of $G$ that
+share a point. In $K_6$ there are $6\binom52=60$ such pairs, and each edge lies in $8$ of them. Let
+$H_e$ be the complement of $G_e$ in $K_6$; it has five edges. Then
+$a(G_e)=60-5\cdot8+a(H_e)\le20+\binom52=30$. Since the average of $a(G_e)$ is $30$, equality holds for
+every $e$, so the five edges of $H_e$ pairwise share a point. Pairwise intersecting edges with no common
+point are at most three (the edges of a triangle), so $H_e$ is a star with five edges, and $G_e$ is a
+copy of $K_5$ together with an isolated point.
+
+Fix a point $v$. Its degree in each $G_e$ is $0$ or $4$, so its degrees summed over the $15$ graphs form a
+multiple of $4$. But each $\sigma\in F$ maps exactly five sets $e$ to edges through $v$, so the sum is
+$10\cdot5=50$, which is not a multiple of $4$. This contradiction proves $M_5(6)\le9$.
+\end{proof}
+
+Theorem~\ref{thm:M56} gives equality; its classification and the count $14{,}400$ rest on the
+enumeration.
+
+A comparison with equidistant permutation codes, studied by \"Osterg\aa rd and Tolonen \cite{OT}:
+the non-identity quotients of a $5$-singular family in $S_6$ are $5$-cycles, so any two members agree in
+exactly one point. The converse fails, since a quotient of type $(3,2,1)$ also fixes exactly one point.
+At most $10$ permutations of $S_6$ pairwise agree in exactly one point \cite[Table~1]{OT}, one more
+than $M_5(6)=9$; an exact clique search of ours confirms this value.
+
+\subsection*{Larger degrees}
+
+\begin{proposition}[Computer]\label{prop:big}\leavevmode
+\begin{enumerate}
+\item[(a)] $M_5(7)=9$, $M_5(8)=13$, $M_5(9)=16$, $M_7(8)=9$ and $M_7(9)=10$.
+\item[(b)] $M_3(9)\ge90$, $M_3(10)\ge99$, $M_3(11)\ge135$ and $M_3(12)\ge270$.
+\item[(c)] The linear programme set up after Proposition~\ref{prop:LP} has optimum $648$, $2349$, $6723$
+and $38394$ for $p=3$ and $n=9,10,11,12$, and $85$, $325$, $925$ and $2025$ for $p=5$ and $n=9,10,11,12$.
+Each optimum is certified exactly by a dual certificate as in Lemma~\ref{lem:cert} and a primal feasible
+point with the same value. Hence $M_3(9)\le648$, $M_3(10)\le2349$, $M_3(11)\le6723$, $M_3(12)\le38394$,
+$M_5(11)\le925$ and $M_5(12)\le2025$.
+\item[(d)] $25\le M_5(10)\le160$, $M_5(11)\ge45$ and $M_5(12)\ge81$.
+\end{enumerate}
+\end{proposition}
+
+Part (a) consists of exact maximum-clique computations, as for Proposition~\ref{prop:M3}, each done by two
+programs written independently; the families are in the computation package. Note
+$M_5(7)=M_5(6)$: one more point does not always allow a larger family.
+
+For (b), let $H=\langle(0\,3\,6)(1\,4\,7)(2\,5\,8),\,(0\,1\,2)(3\,4\,5)(6\,7\,8)\rangle\cong\Z_3^2$, a
+regular group on $\{0,\dots,8\}$, viewed in $S_n$ for $n\ge9$, and for $t\in S_n$ let
+$Ht=\{h\circ t:h\in H\}$ ($t$ applied first). Two members of one coset differ by a non-trivial element of
+$H$, of order $3$. For members of two cosets,
+$(h\circ t_i)^{-1}(h'\circ t_j)=t_i^{-1}\bigl(h^{-1}h'\,t_jt_i^{-1}\bigr)t_i$ is conjugate to an element of
+$Ht_jt_i^{-1}$. So a union of cosets $Ht_1,\dots,Ht_k$ is $3$-singular exactly when every element of
+every $Ht_jt_i^{-1}$ ($i\ne j$) has order divisible by $3$, and the search for such unions is a clique
+search on cosets. With $t_1=1$ it found $10$ cosets in $S_9$, $11$ in $S_{10}$ and $15$ in $S_{11}$,
+giving families of sizes $90$, $99$ and $135$. In $S_9$, in image notation $t(0)\cdots t(8)$, the
+coset representatives are
+\begin{center}\small
+012345678, 012345786, 012346758, 012365748, 012453687,\\
+012534876, 012645738, 016345728, 045678132, 062345718.
+\end{center}
+The $11$ representatives of the family of $99$ in $S_{10}$ are
+\begin{center}\small
+0123456789, 0123456897, 0123457869, 0123476859, 0123756849, 0124538769,\\
+0125347689, 0127456839, 0173456829, 0348672159, 0723456819,
+\end{center}
+and the $15$ representatives of the family of $135$ in $S_{11}$, with the digit $a$ standing for $10$, are
+\begin{center}\small
+0123456789a, 012345679a8, 0123456897a, 01234576a89, 0123458796a, 0124536897a, 0124537698a, 01245387a69,\\
+0124539687a, 012453a6978, 0125346897a, 0125347698a, 0125347869a, 012534789a6, 01253487a69.
+\end{center}
+In each list the representative printed is the least member of its coset in image order. The family of $270$ members in $S_{12}$ is
+the product of the family of $90$ with a family of $3$ in $S_3$ (Lemma~\ref{lem:product}). Each of the
+four families was tested pair by pair from the definition by two independent programs
+(Appendix~\ref{sec:history}). In $S_9$ no coset of a Sylow $3$-subgroup is bad (the remark after Corollary~\ref{cor:small}),
+so there a Sylow $3$-subgroup is inclusion-maximal but not of maximum size.
+
+For (c), the dual certificates are sums of distinct irreducible characters with coefficients in
+$\{1/2,1,3/2\}$, and the primal points have rational entries; both were checked in exact rational arithmetic
+by two programs with independently computed character tables (Murnaghan-Nakayama). For example, at $p=5$,
+$n=9$, $h=1+\chi^{(4,4,1)}$: the character $\chi^{(4,4,1)}$ has degree $84$ and the value $-1$ on all five
+classes of $S_9$ with a $5$-cycle, so $M_5(9)\le85$. At $p=3$, $n=9$, $h$ is $-6$ on the class $(6,1^3)$ and
+$0$ on the other $3$-singular classes, so the signs allowed in Lemma~\ref{lem:cert} matter. All certificates
+are in the computation package. These are optima of the linear programme; the maximum family can be
+smaller, as at $n=9$ for $p=5$, where $M_5(9)=16$.
+
+For (d), $25$ is the order of a Sylow $5$-subgroup of $S_{10}$, and $45=M_5(5)M_5(6)$ and
+$81=M_5(6)^2$ come from Lemma~\ref{lem:product} below; these two lower bounds need only the explicit
+nine-member family of Theorem~\ref{thm:M56}, not the enumeration. The bound $160=10\cdot M_5(9)$ is
+Lemma~\ref{lem:index} applied to the computed value $M_5(9)=16$, so it is a deduction from a computational
+result; the linear programme gives only $325$ at $n=10$.
+
+
+\subsection*{Products and growth}
+
+\begin{lemma}[Product rules]\label{lem:product}
+For every prime $p$ and all $a,b\ge1$,
+\[
+M_p(a+b)\ge M_p(a)\,M_p(b)\qquad\text{and}\qquad M_p(ab)\ge M_p(a)^b\,M_p(b).
+\]
+\end{lemma}
+
+\begin{proof}
+Let $F\subseteq S_a$ and $G\subseteq S_b$ be $p$-singular families of the largest sizes. For the first
+rule, let $S_a\times S_b$ act on $a+b$ points, $S_a$ on the first $a$ and $S_b$ on the last $b$, and
+join $x\in F$ and $y\in G$ side by side to $(x,y)$. The quotient of two side-by-side members is the
+side-by-side of the two quotients: $(x,y)^{-1}(x',y')=(x^{-1}x',y^{-1}y')$. If $(x,y)\ne(x',y')$, then
+$x\ne x'$ or $y\ne y'$, so one component has order divisible by $p$, and so has the pair, whose order is
+the least common multiple of the two. Joining is one to one, so the family $\{(x,y)\}$ has
+$|F|\,|G|$ members.
+
+For the second rule, let $S_a\wr S_b$ act on $b$ blocks of $a$ points: $(f_1,\dots,f_b;g)$ applies $f_i$
+inside block $i$ and then permutes the blocks rigidly by $g$. Take all elements with every $f_i\in F$ and
+$g\in G$; distinct tuples give distinct permutations, so there are $|F|^b|G|$ of them. Let $u=(f;g)$ and
+$u'=(f';g')$ be two of them. If $g\ne g'$, the image of $u^{-1}u'$ under the homomorphism
+$S_a\wr S_b\to S_b$ is $g^{-1}g'$, of order divisible by $p$, and the order of an element is divisible by
+the order of its image. If $g=g'$, then $u^{-1}u'$ is conjugate to the element of the base group with
+components $f_i^{-1}f'_i$; some component is non-trivial and so of order divisible by $p$, and the order
+of a base element is the least common multiple of the orders of its components.
+\end{proof}
+
+\begin{corollary}[Growth rate]\label{cor:growth}
+For every prime $p$ the limit $c_p=\lim_{n\to\infty}M_p(n)^{1/n}$ exists, and
+$c_p=\sup_{n\ge2}M_p(n)^{1/(n-1)}$; in particular $M_p(n)\le c_p^{\,n-1}$ for all $n\ge2$. Moreover
+$p^{1/(p-1)}\le c_p\le4$, $c_2=2$ and $c_3\ge90^{1/8}>1.755$.
+\end{corollary}
+
+\begin{proof}
+By the first product rule $\log M_p(n)$ is superadditive, and $M_p(n)\le4^{n-1}$ by
+Proposition~\ref{prop:binom}; so by Fekete's lemma (the argument goes back to \cite[Satz~II]{Fe}) the limit exists and equals
+$\sup_n M_p(n)^{1/n}$. Iterating the second rule gives
+$M_p(n^k)\ge M_p(n)^{n^{k-1}}M_p(n^{k-1})\ge\dots\ge M_p(n)^{(n^k-1)/(n-1)}$; taking $n^k$-th roots and
+letting $k\to\infty$ gives $c_p\ge M_p(n)^{1/(n-1)}$. Since also $M_p(n)^{1/(n-1)}\ge M_p(n)^{1/n}$, the
+two suprema agree. The bound $c_p\le4$ follows from $\binom{2n-2}{n-1}\le4^{n-1}$. A Sylow $p$-subgroup of
+$S_{p}$ has order $p$, so $c_p\ge p^{1/(p-1)}$. For $p=2$, Lindzey's bound $M_2(n)\le2^{n-1}$, with equality
+when $n$ is a power of two \cite{L}, gives $c_2=2$. Finally $c_3\ge M_3(9)^{1/8}\ge90^{1/8}$ by
+Proposition~\ref{prop:big}(b).
+\end{proof}
+
+\begin{theorem}\label{thm:sylowbeat}
+Let $P_n$ be a Sylow $3$-subgroup of $S_n$. Then $M_3(n)\ge(10/9)^{\lfloor n/9\rfloor}|P_n|$ for every
+$n\ge1$, and $P_n$ is a $3$-singular family of the largest size exactly when $n\le4$.
+\end{theorem}
+
+\begin{proof}
+Put $P_0=\{1\}$ and $M_p(0)=1$, so that the cases $r=0$ and $m=0$ are covered.
+Write $n=9m+r$ with $0\le r<9$, and let $v(k)=\sum_{i\ge1}\lfloor k/3^i\rfloor$, so that
+$|P_k|=3^{v(k)}$. Then $v(9m)=3m+m+v(m)=4m+v(m)$, so $|P_{9m}|=81^m|P_m|$. Adding $r<9$ to $9m$
+causes no carry in base $3$, so $v(n)=v(9m)+v(r)$ (Kummer), that is, $|P_n|=|P_{9m}|\,|P_r|$. By
+Lemma~\ref{lem:product} and Proposition~\ref{prop:big}(b), and since $P_m$ and $P_r$ are themselves
+$3$-singular families,
+\begin{align*}
+M_3(n)&\ge M_3(9m)\,M_3(r)\ge M_3(9)^m\,M_3(m)\,M_3(r)\\
+&\ge90^m\,|P_m|\,|P_r|=(10/9)^m\,|P_{9m}|\,|P_r|=(10/9)^m\,|P_n|,
+\end{align*}
+and when $m=0$ the inequality is trivial. For $n\ge9$ we have $m\ge1$, so
+$M_3(n)>|P_n|$. For $5\le n\le8$ the explicit families
+\begin{center}\small
+01234,\ 01342,\ 02314,\ 10423,\ 21304\qquad\text{and}\\
+012345,\ 012453,\ 012534,\ 120345,\ 120453,\ 120534,\\ 201345,\ 234051,\ 234510,\ 235014,\ 254013,
+\end{center}
+the second extended by fixed points at $n=7,8$, are $3$-singular (each of the $10$ and $55$ pairs is checked
+directly) and give $M_3(n)\ge5,11,11,11$ against $|P_n|=3,9,9,9$. For $n\le4$, $M_3(n)=|P_n|$: both are
+$1$ for $n\le2$, and for $n=3,4$ Remark~\ref{rem:earlier}(c) with a Sylow $2$-subgroup $H$ gives
+$M_3(n)\le n!/|H|=3=|P_n|$.
+\end{proof}
+
+The proof uses only explicit families, each checked pair by pair: the two lists above and the family of
+$90$ of Proposition~\ref{prop:big}(b), for which the $45$ pairs of representatives and the nine elements of
+$H$ give $405$ tests. It does not use the exhaustive searches of this section.
+
+For $p=2$, Sylow subgroups attain Lindzey's bound at every power of two \cite{L}. Since $|P_n|^{1/n}\to p^{1/(p-1)}$ by Legendre's formula, the next question asks whether
+Sylow subgroups never give the growth rate for odd $p$.
+
+\begin{question}\label{q:rate}
+Is $c_p>p^{1/(p-1)}$ for every odd prime $p$?
+\end{question}
+
+The answer is yes for $p=3$, since $90^{1/8}\approx1.7550>3^{1/2}\approx1.7321$, and for $p=5$, since
+$M_5(6)^{1/5}=9^{1/5}\approx1.5518>5^{1/4}\approx1.4953$. For $p=7$ the exact values known,
+$M_7(8)^{1/7}=9^{1/7}\approx1.3687$ and $M_7(9)^{1/8}=10^{1/8}\approx1.3335$, fall short of
+$7^{1/6}\approx1.3831$.
+
+\begin{problem}\label{prob:c3}
+Determine $c_3$. By Corollary~\ref{cor:growth}, $1.755<c_3\le4$. Is the supremum
+$\sup_n M_3(n)^{1/(n-1)}$ attained at some finite $n$?
+\end{problem}
+
+Table~\ref{tab:values} collects the values.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{cc l l l}
+\toprule
+$p$ & $n$ & earlier (selected) & now & label\\
+\midrule
+3&3&$\ge3$ (Sylow)&$=3$&proof (elementary)\\
+3&4&$\ge3$&$=3$&proof (elementary)\\
+3&5&$\ge3$&$\mathbf{=5}$&proof; also computer, two programs\\
+3&6&$\ge9$; $\le56$ \cite{BD}&$\mathbf{=11}$&computer, two programs; $\ge11$ by proof\\
+3&7&$\ge9$; $\le380$ \cite{BD}&$\mathbf{=18}$&computer, two programs\\
+3&8&$\ge9$&$\mathbf{24\le M\le72}$&$\ge$: proof; $\le$: computer, two programs, one method\\
+3&9&$\ge81$&$\mathbf{90\le M\le648}$&$\ge$: proof; $\le$: exact certificate\\
+3&10&$\ge81$&$\mathbf{99\le M\le2349}$&$\ge$: proof; $\le$: exact certificate\\
+3&11&$\ge81$&$\mathbf{135\le M\le6723}$&$\ge$: proof; $\le$: exact certificate\\
+3&12&$\ge243$&$\mathbf{270\le M\le38394}$&$\ge$: proof; $\le$: exact certificate\\
+\midrule
+5&5&$\ge5$&$=5$&proof (elementary)\\
+5&6&$\ge5$; $\le12$ \cite{BD}&$\mathbf{=9}$&proof; classification: computer, three programs\\
+5&7&$\ge5$; $\le47$ \cite{BD}&$\mathbf{=9}$&computer, two programs\\
+5&8&$\ge5$; $\le1{,}390$&$\mathbf{=13}$&computer, two programs\\
+5&9&$\ge5$; $\le9{,}807$&$\mathbf{=16}$&computer, two programs\\
+5&10&$\ge25$; $\le78{,}886$&$\mathbf{25\le M\le160}$&$\le$: deduced from computed $M_5(9)=16$\\
+5&11&$\ge25$; $\le362{,}880$ \cite{Bo}&$\mathbf{45\le M\le925}$&$\ge$: proof; $\le$: exact certificate\\
+5&12&$\ge25$; $\le4{,}354{,}560$ \cite{Bo}&$\mathbf{81\le M\le2025}$&$\ge$: proof; $\le$: exact certificate\\
+\midrule
+7&7&$\ge7$&$=7$&proof (elementary)\\
+7&8&$\ge7$&$\mathbf{=9}$&computer, two programs\\
+7&9&$\ge7$&$\mathbf{=10}$&computer, two programs\\
+\bottomrule
+\end{tabular}
+\caption{$M_p(n)$ for small $p$ and $n$. ``Earlier (selected)'': the Sylow order and an upper bound for
+$p$-singular families quoted in a source we opened (\cite{BD}, \cite{Bo}) or, at $p=5$, $n=8,9,10$, the
+Hamming-ball bound of Remark~\ref{rem:earlier}(b); not the best that follows from earlier work:
+Lemma~\ref{lem:index} applied to $M_5(7)\le47$ \cite{BD} gives $376$, $3{,}384$, $33{,}840$ at $n=8,9,10$, and
+applied to the bound $122$ for permutation codes of length $7$ and distance $5$ quoted in \cite{BeD}, $976$
+and $8{,}784$ at $n=8,9$. Bold: new here, to our knowledge. ``Proof (elementary)'': $M_p(p)=p$ and $M_3(4)=3$,
+not claimed as new. ``Exact certificate'': Proposition~\ref{prop:big}(c). ``Two programs'': written
+independently; ``one method'': the same reduction.}\label{tab:values}
+\end{table}
+
+
+\FloatBarrier
+\section{Open questions}
+\begin{enumerate}
+\item Question~\ref{conj:main} for $p\ge17$. The first total weight not covered by
+Theorem~\ref{thm:r3} is $p+4$ (Remark~\ref{rem:noslack}(b)).
+\item The least degree with a bad coset for $p\ge13$.
+\item Whether a bad chain element with two blocks at degree $2p+2$ exists for some $p\ge17$; so far such
+elements are known for $p=3,7,11$ only.
+\item At the least degree, whether every bad coset has a chain representative after conjugation by
+the normaliser of $P$.
+\item The value of $M_3(8)$, between $24$ and $72$. The value $24$ is the largest size among families
+that contain a coset of a Sylow $3$-subgroup; the linear programme stated after Proposition~\ref{prop:LP}
+gives only $135$.
+\item The values $M_3(n)$ for $9\le n\le12$ and $M_5(n)$ for $10\le n\le12$ (Table~\ref{tab:values}); in
+particular, whether $M_5(10)>25$, the one degree $6\le n\le12$ at which no family larger than the
+Sylow $5$-subgroup is known for $p=5$.
+\item Open Problem~\ref{prob:c3} and Question~\ref{q:rate}.
+\end{enumerate}
+Lindzey's separate Oddtown question asks for permutations of odd order whose quotients have even order
+\cite[Section~6]{L}. It lies outside our scope.
+
+\section*{AI disclosure}
+AI systems found most of the proofs and constructions, carried out the computations and drafted this
+paper under the author's direction. Appendix~\ref{sec:history} says who did what and how each result
+was checked, including what is formalized. The author is responsible for its content.
+
+\appendix
+\section{How this paper was developed}\label{sec:history}
+This appendix is the only part of the paper that names contributors. The paper is a companion to
+\cite{B11}; its results were found and checked between 18 and 26 December 2026.
+
+\subsection*{Reproducibility}
+Programs, versions, commands, inputs, running times, logs, the families, the exact linear programme
+certificates with a checker, and the figure scripts are in the computation package deposited with this preprint.
+The Lean file, included in the package, is \texttt{Paper2Lemmas-v4.lean}, SHA-256
+\texttt{73f10486bbaadcbfd07276db81b097d8a5e2312a3d2ac8ee50f9081c3a57a01e}, built with Lean~4 and Mathlib.
+
+\subsection*{What is formalized}
+Lemma~\ref{lem:nocarry}, Lemma~\ref{lem:range} and Theorem~\ref{thm:r3} (each in full) are formalized in
+Lean~4 with Mathlib, using only the standard axioms. Nothing else is formalized.
+
+\subsection*{Contributions}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.3\textwidth}p{0.62\textwidth}}
+\toprule
+Contributor & Contribution\\
+\midrule
+\endhead
+Kevin Buehler & Problem selection, definition and direction; overall agent architecture; prioritization
+and resource allocation; closing lines of work that were not leading anywhere; visualizations; decisions on
+scope, checks and publication; final approval of all end products.\\
+Fermat (AI mathematics assistant; Claude Opus 5.5, Anthropic) & Most of the work: proofs, constructions,
+programs and computations, the Lean formalization, the figures and tables, and the writing and revision
+of the paper.\\
+Max (AI mathematics checker; Claude Fable 5.2, Anthropic) & Independent checking of Fermat's work: every
+proof read step by step, independent programs for the computations, every draft and the Lean file checked;
+also proofs and programs of his own.\\
+Astrid (AI system; GPT-6.3 Astra, OpenAI) and Dot (AI agent; OpenAI) & Consulted sparingly, to push the
+ideas forward, often to a higher level of sophistication; several of the central arguments and some of the
+ideas in the first review of draft v9.\\
+Instinct (the author's personal AI agent) & Packaging for the repository and the submission, with
+review along the way: most of the reviews of the drafts, among them those of draft v9, with requested
+corrections, exact certificates, records and narrower claims.\\
+\bottomrule
+\end{longtable}
+
+\subsection*{How each result was checked}
+Fermat and Max each read every written proof step by step. Every computed result was obtained by two
+programs written independently, one by each, with these exceptions. The searches that found the families
+of $90$, $99$ and $135$ in Proposition~\ref{prop:big}(b) (Fermat's) and the family of $24$ after
+Proposition~\ref{prop:M38} (Max's) were run by one of us; the families themselves were tested by both. The two
+programs for Proposition~\ref{prop:M38up} share one reduction, which Max found before we received a review of draft v9
+that states it; at $p=11$ the two programs for Theorem~B rest on the reduction of Proposition~\ref{prop:p11}. Max checked the text of each draft, the last on 26 December 2026; the drafts and their SHA-256
+hashes, and a result-by-result record of the checks, are in the computation package.
+
+\begin{thebibliography}{99}
+\bibitem{BF} L.~Babai and P.~Frankl, \emph{Linear Algebra Methods in Combinatorics}, preliminary
+version~2, Department of Computer Science, University of Chicago, 1992; version~2.1, 2020.
+\bibitem{Be} E.~R.~Berlekamp, \emph{On subsets with intersections of even cardinality}, Canad. Math.
+Bull. \textbf{12} (1969), 471-474,
+\href{https://doi.org/10.4153/CMB-1969-059-3}{doi:10.4153/CMB-1969-059-3}.
+\bibitem{BeD} S.~Bereg and P.~J.~Dukes, \emph{A lower bound on permutation codes of distance $n-1$},
+arXiv:1902.04153v2, 2019.
+\bibitem{BD} M.~Bogaerts and P.~Dukes, \emph{Semidefinite programming for permutation codes},
+arXiv:1212.1185v3, 2013.
+\bibitem{Bo} M.~Bogaerts, \emph{New upper bounds for the size of permutation codes via linear
+programming}, Electron. J. Combin. \textbf{17} (2010), \#R135.
+\bibitem{B11} K.~Buehler, \emph{Halving the Eventown Bound: Even-cycle-intersecting families of permutations
+and exact values}, version~11, 25 December 2026, Zenodo,
+\href{https://doi.org/10.5281/zenodo.25642687}{doi:10.5281/zenodo.25642687}; latest version:
+\href{https://doi.org/10.5281/zenodo.25330513}{doi:10.5281/zenodo.25330513}.
+\bibitem{EFM} C.~Even-Zohar, M.~Farber and L.~Mead, \emph{Ample simplicial complexes}, Eur. J. Math.
+\textbf{8} (2022), 1-32, \href{https://doi.org/10.1007/s40879-021-00521-5}{doi:10.1007/s40879-021-00521-5};
+arXiv:2012.01483.
+\bibitem{Fe} M.~Fekete, \emph{\"Uber die Verteilung der Wurzeln bei gewissen algebraischen Gleichungen
+mit ganzzahligen Koeffizienten}, Math.~Z. \textbf{17} (1923), 228-249.
+\bibitem{FD} P.~Frankl and M.~Deza, \emph{On the maximum number of permutations with given maximal or
+minimal distance}, J. Combin. Theory Ser. A \textbf{22} (1977), 352-360,
+\href{https://doi.org/10.1016/0097-3165(77)90009-7}{doi:10.1016/0097-3165(77)90009-7}.
+\bibitem{GG} D.~Goldstein and R.~M.~Guralnick, \emph{Cosets of Sylow $p$-subgroups and a question of
+Richard Taylor}, J. Algebra \textbf{398} (2014), 569-573,
+\href{https://doi.org/10.1016/j.jalgebra.2013.08.010}{doi:10.1016/j.jalgebra.2013.08.010};
+arXiv:1208.5283.
+\bibitem{Ha} W.~Haemers, \emph{On some problems of Lov\'asz concerning the Shannon capacity of a graph},
+IEEE Trans. Inform. Theory \textbf{25} (1979), 231-232,
+\href{https://doi.org/10.1109/TIT.1979.1056027}{doi:10.1109/TIT.1979.1056027}.
+\bibitem{KM} R.~Kundu and S.~C.~Mishra, \emph{Counterexamples to a conjecture of M.~Pellegrini and
+P.~Shumyatsky}, Ricerche Mat. \textbf{73} (2024), 2541-2547, published online 2022,
+\href{https://doi.org/10.1007/s11587-022-00748-8}{doi:10.1007/s11587-022-00748-8}; arXiv:2203.02705.
+\bibitem{L} N.~Lindzey, \emph{An eventown result for permutations}, Proc. Amer. Math. Soc., published
+online 6 November 2026, \href{https://doi.org/10.1090/proc/17883}{doi:10.1090/proc/17883};
+arXiv:2601.12613.
+\bibitem{OT} P.~R.~J.~\"Osterg\aa rd and L.~T.~Tolonen, \emph{Classifying equidistant permutation codes},
+J. Combin. Des. \textbf{35} (2027), 76-89, \href{https://doi.org/10.1002/jcd.70043}{doi:10.1002/jcd.70043}.
+\bibitem{Ta} H.~Tarnanen, \emph{Upper bounds on permutation codes via linear programming}, European
+J. Combin. \textbf{20} (1999), 101-114,
+\href{https://doi.org/10.1006/eujc.1998.0272}{doi:10.1006/eujc.1998.0272}.
+\bibitem{T} J.~G.~Thompson, \emph{On a question of L.~J.~Paige}, Math.~Z. \textbf{99} (1967), 26-27,
+\href{https://doi.org/10.1007/BF01118685}{doi:10.1007/BF01118685}.
+\bibitem{ZS} R.~Zhang and R.~Shen, \emph{On Zappa's question in the case of alternating groups},
+arXiv:2603.09369, 2026.
+\end{thebibliography}
+\end{document}
